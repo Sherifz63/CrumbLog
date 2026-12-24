@@ -35,6 +35,28 @@
     const r = v => +v.toFixed(2);
     return `<img class="fig ${shape}${z > 1.001 ? ' pops' : ''}" src="${BB.esc(cut.src)}" alt="${BB.esc(alt)}" loading="lazy" decoding="async" style="height:${r(z * 100)}%;width:${r(wf * 100)}%;left:${r(left)}%;bottom:${r(bottom)}%" onerror="this.replaceWith(BB.ph(this.alt))">`;
   };
+  /* A card frame that takes the art's own shape (clamped), so the illustration fills it with no empty
+     band above or beside it. The box behind covers its lower part; the top stands free. */
+  BB.kart = (cut, alt = '', o = {}) => {
+    if (!cut) return `<div class="kart none">${o.fallback || ''}</div>`;
+    const ar = Math.min(o.max || 1.5, Math.max(o.min || .72, cut.ar));
+    return `<div class="kart ${o.cls || ''}" style="--ar:${ar.toFixed(3)}">${o.behind || ''}<img src="${BB.esc(cut.src)}" alt="${BB.esc(alt)}" loading="${o.eager ? 'eager' : 'lazy'}" decoding="async" onerror="this.replaceWith(BB.ph(this.alt))">${o.after || ''}</div>`;
+  };
+  /* The front page's full-screen showcase of the newest Cookie: art, its name huge behind it, facts and the patch. */
+  BB.showcase = o => `<section class="show">
+      <div class="show-bg" aria-hidden="true"><span class="show-name">${BB.esc(o.short)}</span></div>
+      <a class="show-fig" href="${o.href}" aria-label="${BB.esc(o.name)}"><img src="${BB.esc(o.cut.src)}" alt="${BB.esc(o.name)}" decoding="async" fetchpriority="high" style="--ar:${o.cut.ar}"></a>
+      <div class="show-info">
+        <span class="eyebrow">${o.eyebrow}</span>
+        <h1>${BB.esc(o.name)}</h1>
+        <div class="row">${o.pills}</div>
+        ${o.quote ? `<p class="show-quote">“${BB.esc(o.quote)}”</p>` : ''}
+        ${o.fact ? `<div class="show-fact"><span class="melbl">${BB.icon('spark')} <span>Fun fact</span></span><p>${BB.rich(o.fact)}</p></div>` : ''}
+        <div class="row">${o.actions}</div>
+      </div>
+      <a class="show-patch" href="${o.patchHref}"><span class="pchip">${BB.esc(o.patchTag)}</span><span class="ptxt">${o.patchText}</span>${BB.icon('arrow')}</a>
+    </section>`;
+  BB.funFact = c => (c.trivia || []).map(t => t.replace(/<[^>]+>/g, '')).find(t => t.length > 30 && t.length < 260) || null;
   BB.artShape = cut => !cut ? 'sq' : cut.ar < .78 ? 'tall' : cut.ar > 1.25 ? 'wide' : 'sq';
   BB.ph = alt => { const t = document.createElement('template'); t.innerHTML = BB.phHtml(alt); return t.content.firstChild; };
 
@@ -68,6 +90,7 @@
     upload: 'M12 21V9M7 14l5-5 5 5M5 3h14',
     copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
     chev: 'M6 9l6 6 6-6',
+    spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8',
     contrast: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18',
     star: 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z',
     shirt: 'M8 3 4 5.5 2 10l3.5 1.5L6 21h12l.5-9.5L22 10l-2-4.5L16 3c-.5 1.7-2 3-4 3S8.5 4.7 8 3',
@@ -175,7 +198,7 @@
     const row = (title, cards, extra = '') => `<section class="drow"><header><h2>${BB.esc(title)}</h2>${extra}</header><div class="hrow">${cards.join('')}</div></section>`;
     return `<section class="welcome">
       <div class="whead">
-        <div class="stack" style="gap:6px"><span class="eyebrow">${o.eyebrow}</span><h1>${named ? `Welcome back, ${BB.esc(n)}` : 'Welcome back'}</h1></div>
+        <div class="stack" style="gap:6px"><span class="eyebrow">${o.eyebrow}</span><h2 class="wtitle">${named ? `Welcome back, ${BB.esc(n)}` : 'Welcome back'}</h2></div>
         <div class="row">${o.actions.map(([h, l, ic, pri]) => `<a class="btn ${pri ? 'primary' : ''}" href="${h}">${ic ? BB.icon(ic) : ''}<span>${BB.esc(l)}</span></a>`).join('')}</div>
       </div>
       <div class="qtiles">${o.tiles.map(([h, big, l]) => `<a class="qtile" href="${h}"><b>${big}</b><span>${BB.esc(l)}</span></a>`).join('')}</div>

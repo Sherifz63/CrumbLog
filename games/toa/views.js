@@ -48,10 +48,10 @@
   const elChips = (id, cur, withAll) => `<div class="chips" id="${id}">${withAll ? `<button class="chip" data-v="" aria-pressed="${!cur}">All elements</button>` : ''}${Object.keys(EL).map(e => `<button class="chip" data-v="${e}" aria-pressed="${cur === e}">${elIcon(e)}${esc(EL[e])}</button>`).join('')}</div>`;
   const sets = e => D.equipment?.[e] || [];
 
-  const cookieCard = (c, i, a) => { const m = a[c.id]; return `<a class="ccard" href="#toa-cookie-${c.id}" style="--i:${i}">
-    <div class="frame">${fig(c.img.cut?.art || c.img.cut?.stand, c.name, { ...CARD, fallback: NOART(c) })}</div>
-    ${isNew(c) ? '<span class="flag tag new">New</span>' : ''}${m?.owned ? `<span class="own">${'★'.repeat(m.stars || 1)}</span>` : ''}
-    <div class="meta"><b>${esc(c.name)}</b><span>${elIcon(c.element)}${esc(ROLE[c.role]?.label)}</span></div></a>`; };
+  const cookieCard = (c, i, a) => { const m = a[c.id]; return `<a class="kcard" href="#toa-cookie-${c.id}" style="--i:${i}">
+    ${BB.kart(c.img.cut?.art || c.img.cut?.stand, c.name, { fallback: NOART(c) })}
+    <div class="kbadges">${isNew(c) ? '<span class="tag new">New</span>' : ''}${m?.owned ? `<span class="tag own">${'★'.repeat(m.stars || 1)}</span>` : ''}</div>
+    <div class="kmeta"><b>${esc(c.name)}</b><span>${elIcon(c.element)}<i>${esc(EL[c.element])} ${esc(ROLE[c.role]?.label)}</i></span></div></a>`; };
 
   const FAV = BB.favs('toa'), REC = BB.recent('toa');
   const returning = () => owned().length > 0 || FAV.list().length > 0 || REC.list().length > 0;
@@ -80,7 +80,19 @@
       ['#toa-collection', 'Track your Cookies', 'Tick the Cookies you have with their level and stars. Everything is saved to your Batchbook account.', 'Add my Cookies'],
     ];
     const stepsHtml = `<div class="steps">${steps.map(([h, t, d, go], i) => `<a class="step" href="${h}"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p><span class="go">${go} ${icon('arrow')}</span></a>`).join('')}</div>`;
-    if (returning()) return `${dash()}<details class="more sec"><summary>New to Batchbook? Quick guide</summary>${stepsHtml}</details>` + rest();
+    // the latest balance update across every Cookie, for the strip at the bottom
+    const ups = COOKIES.flatMap(c => (c.changelog || []).filter(e => e.date).map(e => ({ ...e, c })));
+    const topDate = ups.reduce((m, e) => e.date > m ? e.date : m, '');
+    const lastUp = ups.filter(e => e.date === topDate), upName = lastUp[0]?.update;
+    const fact = BB.funFact(latest) || (latest.log?.loves?.length ? `${latest.short}'s favourite gifts: ${latest.log.loves.join(', ')}.` : null) || (latest.artifact ? `${latest.short}'s signature artifact is ${latest.artifact.name}.` : null) || ROLE[latest.role]?.blurb;
+    const show = BB.showcase({ href: `#toa-cookie-${latest.id}`, cut: latest.img.cut?.art || latest.img.cut?.stand, name: latest.name, short: latest.short,
+      eyebrow: `<span>${isNew(latest) ? 'New Cookie' : 'Newest Cookie'}</span> · <span>Released</span> ${BB.date(latest.released)}`,
+      pills: rarity(latest.rarity) + element(latest.element) + role(latest.role), quote: latest.quote, fact,
+      actions: `<a class="btn primary" href="#toa-cookie-${latest.id}"><span>How to build</span><span>${esc(latest.short)}</span></a><a class="btn" href="#toa-cookies">All Cookies</a>`,
+      patchHref: lastUp.length ? `#toa-cookie-${lastUp[0].c.id}` : '#toa-cookies', patchTag: D.version ? `Version ${D.version}` : 'Latest update',
+      patchText: lastUp.length ? `<b>${esc(upName)}</b> <span class="mute">· ${BB.date(topDate)} ·</span> <span>Cookies changed</span> <span class="mute">${[...new Set(lastUp.map(e => e.c.short))].slice(0, 4).map(esc).join(', ')}</span>` : `<span>${COOKIES.length} Cookies and ${COSTUMES.length} costumes</span>` });
+    if (returning()) return show + `${dash()}<details class="more sec"><summary>New to Batchbook? Quick guide</summary>${stepsHtml}</details>` + rest();
+    if (show) return show + `<section class="sec"><header><h2>New here? Start with these</h2><p>Every Cookie in Tower of Adventures: skills, promotions, signature artifacts, gear by element and the party that suits each mode.</p></header>${stepsHtml}</section>` + rest();
     return `
     <section class="hero">
       <div class="in">
@@ -93,16 +105,6 @@
     </section>
     <section class="sec"><header><h2>New here? Start with these</h2></header>${stepsHtml}</section>` + rest();
     function rest() { return `
-    <section class="sec"><header><h2>Newest Cookie</h2></header>
-      <a class="feature" href="#toa-cookie-${latest.id}">
-        <div class="frame boxed"><span class="bgname ${nameSide(latest.img.cut?.art)}" aria-hidden="true">${esc(latest.short)}</span>${fig(latest.img.cut?.art, latest.name, { hw: 1, area: .78, zmax: 1.1 })}</div>
-        <div class="txt">
-          <div class="row">${rarity(latest.rarity)}${element(latest.element)}${role(latest.role)}</div>
-          <h2>${esc(latest.name)}</h2>
-          ${latest.quote ? `<p class="quote">“${esc(latest.quote)}”</p>` : ''}
-          <p class="mute">${esc(ROLE[latest.role]?.blurb || '')}</p>
-          <span class="link">See how to build ${esc(latest.short)} →</span>
-        </div></a></section>
     <section class="sec"><header><h2>Cookies by element</h2><p>Most stages and modes recommend an element. Matching Cookies hit harder.</p></header>
       <div class="tiles">${Object.keys(EL).map(e => `<a class="tile" href="#toa-cookies" data-el="${e}"><b class="row" style="gap:8px">${elIcon(e)}${COOKIES.filter(c => c.element === e).length}</b><span>${esc(EL[e])} Cookies →</span></a>`).join('')}</div></section>
     ${list.length ? `<section class="sec">${summary(list)}</section>` : ''}`; }
@@ -156,7 +158,7 @@
     const withArt = c.costumes.filter(o => o.cut?.art || o.cut?.img);
     return `<div class="cd ${BB.artShape(c.img.cut?.art) === 'wide' ? 'wide' : ''}">
       <div class="portrait">
-        <div class="frame boxed" id="ptf"></div>
+        <div class="vframe" id="ptf"></div>
         <div class="seg" id="ptk"><button data-k="art" aria-pressed="true">Illustration</button>${c.img.cut?.stand ? '<button data-k="stand" aria-pressed="false">In game</button>' : ''}</div>
         ${withArt.length ? `<div class="stack" style="gap:6px"><span class="small mute">Costumes · tap to try one on</span><div class="ostrip" id="pto"><button data-o="" aria-pressed="true" title="Default">${thumb(c.img.cut?.art || c.img.cut?.stand, c.short)}</button>${withArt.map(o => `<button data-o="${esc(o.id)}" aria-pressed="false" title="${esc(o.name)}">${thumb(o.cut?.art || o.cut?.img, o.name)}</button>`).join('')}</div><p class="small" id="pton" hidden></p></div>` : ''}
       </div>
@@ -205,7 +207,7 @@
           <p class="small mute" id="m-next"></p>
         </section>
 
-        ${c.costumes.length ? `<section class="stack"><div class="row" style="justify-content:space-between"><h2>Costumes <span class="mute" style="font-size:16px">${c.costumes.length}</span></h2><a class="link small" href="#toa-costumes" data-tcookie="${c.id}">See all costumes</a></div><div class="costumes">${c.costumes.map(x => `<figure><a href="#toa-costumes" data-tfocus="${esc(x.id)}"><div class="frame boxed">${fig(x.cut?.art || x.cut?.img, x.name, { hw: 1, area: .78, zmax: 1.08, fallback: NOART(c) })}</div></a><figcaption><b>${esc(x.name)}</b><span>${x.rarity ? rarityImg(x.rarity) : ''}</span></figcaption></figure>`).join('')}</div></section>` : ''}
+        ${c.costumes.length ? `<section class="stack"><div class="row" style="justify-content:space-between"><h2>Costumes <span class="mute" style="font-size:16px">${c.costumes.length}</span></h2><a class="link small" href="#toa-costumes" data-tcookie="${c.id}">See all costumes</a></div><div class="costumes">${c.costumes.map(x => `<figure><a href="#toa-costumes" data-tfocus="${esc(x.id)}">${BB.kart(x.cut?.art || x.cut?.img, x.name, { fallback: NOART(c) })}</a><figcaption><b>${esc(x.name)}</b><span>${x.rarity ? rarityImg(x.rarity) : ''}</span></figcaption></figure>`).join('')}</div></section>` : ''}
 
         ${c.log && (c.log.loves.length || c.log.likes.length) ? `<details class="more"><summary>Favourite gifts</summary><dl class="kv small">${c.log.loves.length ? `<dt>Loves</dt><dd>${c.log.loves.map(esc).join(', ')}</dd>` : ''}${c.log.likes.length ? `<dt>Likes</dt><dd>${c.log.likes.map(esc).join(', ')}</dd>` : ''}${c.log.dislikes.length ? `<dt>Dislikes</dt><dd>${c.log.dislikes.map(esc).join(', ')}</dd>` : ''}${c.log.bonus['9'] ? `<dt>Affection bonus</dt><dd>Up to +${c.log.bonus['9'].hp} HP, +${c.log.bonus['9'].atk} ATK, +${c.log.bonus['9'].def} DEF</dd>` : ''}</dl></details>` : ''}
         ${c.changelog.length ? `<details class="more"><summary>Balance history <span class="mute small">${c.changelog.length} update${c.changelog.length > 1 ? 's' : ''}</span></summary><div class="timeline">${c.changelog.map(e => `<div class="ev"><b>${esc(e.update)}</b> <span class="mute small">${BB.date(e.date)}</span><ul>${e.changes.map(ch => `<li>${rich(ch)}</li>`).join('')}</ul></div>`).join('')}</div></details>` : ''}
@@ -221,7 +223,7 @@
         const cut = o ? (pv.k === 'art' ? o.cut?.art || o.cut?.img : o.cut?.img || o.cut?.art) : (pv.k === 'art' ? c.img.cut?.art : c.img.cut?.stand);
         const f = BB.$('#ptf'); if (!f) return;
         const wide = f.closest('.cd').classList.contains('wide'), hw = f.clientHeight / f.clientWidth || 1.25, banner = wide && f.clientWidth > 640;
-        f.innerHTML = `<span class="bgname ${banner ? 'l' : nameSide(cut)}" aria-hidden="true">${esc(c.short)}</span>` + fig(cut, o ? o.name : c.name, { hw, align: banner ? 'right' : '', area: wide ? .5 : .8, zmax: wide ? 1 : 1.08, wmax: wide ? .96 : 1, float: 40, fallback: NOART(c) });
+        f.innerHTML = cut ? BB.kart(cut, o ? o.name : c.name, { cls: 'big', min: .78, max: 1.7, eager: true, behind: `<span class="kname" aria-hidden="true">${esc(c.short)}</span>` }) : `<div class="kart none">${NOART(c)}</div>`;
         if (animate !== false) replay(f);
         const on = BB.$('#pton');
         if (on) { on.hidden = !o; if (o) on.innerHTML = `<b>${esc(o.name)}</b> ${o.rarity ? rarityImg(o.rarity) : ''} · <a class="link" href="#toa-costumes" data-tfocus="${esc(o.id)}">Details</a>`; }
@@ -245,9 +247,8 @@
   /* =========================================================== costumes */
   const costumeFig = o => {
     const a = o.cut?.art, m = o.cut?.img;
-    if (!a && !m) return `<div class="frame">${NOART(o.cookie)}</div>`;
-    const alt = a && m ? fig(m, `${o.name}, in game`, { ...CARD, zmax: 1.05 }).replace('class="fig ', 'class="fig alt ') : '';
-    return `<div class="frame${alt ? ' swap' : ''}">${fig(a || m, o.name, CARD)}${alt}</div>${alt ? '<span class="peekhint">In game</span>' : ''}`;
+    if (!a && !m) return `<div class="kart none">${NOART(o.cookie)}</div>`;
+    return BB.kart(a || m, o.name);
   };
   route(/^toa-costumes$/, () => {
     const rars = ['epic', 'rare', 'common'].filter(r => COSTUMES.some(o => o.rarity === r));
@@ -272,17 +273,17 @@
         const list = COSTUMES.filter(o => (!q || (o.name + ' ' + o.cookie.name).toLowerCase().includes(q)) && (!f.ck || o.cookie.id === f.ck) && (!f.rar || o.rarity === f.rar) && (f.own === 'all' || (f.own === 'owned') === !!own[o.id]))
           .sort((a, b) => (!(a.cut?.art) - !(b.cut?.art)) || (b.released || '').localeCompare(a.released || ''));
         BB.$('#ocount').textContent = `${list.length} shown · ${Object.keys(own).length} ticked`;
-        BB.$('#ogrid').innerHTML = list.map((o, i) => `<div class="ccard" data-open="${esc(o.id)}" role="button" tabindex="0" aria-label="${esc(o.name)}" style="--i:${i}">
+        BB.$('#ogrid').innerHTML = list.map((o, i) => `<div class="kcard" data-open="${esc(o.id)}" role="button" tabindex="0" aria-label="${esc(o.name)}" style="--i:${i}">
           ${costumeFig(o)}
           <button class="chk" data-own="${esc(o.id)}" aria-pressed="${!!own[o.id]}" aria-label="I have ${esc(o.name)}" title="I have this">${icon('check')}</button>
-          <div class="meta"><b>${esc(o.name)}</b><span>${esc(o.cookie.short)} ${o.rarity ? rarityImg(o.rarity) : ''}</span></div></div>`).join('') || '<p class="empty" style="grid-column:1/-1">No costumes match. Try another search or filter.</p>';
+          <div class="kmeta"><b>${esc(o.name)}</b><span>${o.rarity ? rarityImg(o.rarity) : ''}<i>${esc(o.cookie.short)}</i></span></div></div>`).join('') || '<p class="empty" style="grid-column:1/-1">No costumes match. Try another search or filter.</p>';
       };
       const dlg = BB.$('#odlg');
       const open = id => {
         const o = costumeById[id]; if (!o) return;
         const views = [['art', 'Illustration'], ['img', 'In game']].filter(([k]) => o.cut?.[k]);
         BB.$('#obody').innerHTML = `<div class="oview">
-          <div class="stack" style="gap:10px"><div class="frame boxed" id="ovf"></div>
+          <div class="stack" style="gap:10px"><div class="vframe" id="ovf"></div>
             ${views.length > 1 ? `<div class="seg" id="ovk" style="justify-self:center">${views.map(([k, l], i) => `<button data-k="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>` : ''}</div>
           <div class="stack">
             <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="odn">${esc(o.name)}</h2><button class="iconbtn" id="ox" aria-label="Close">${icon('x')}</button></div>
@@ -293,7 +294,7 @@
             <p class="small mute">${madeBy(o.by)}. Text: <a class="link" href="${esc(o.cookie.wiki)}/Costumes" target="_blank" rel="noopener">${esc(o.cookie.name)} costumes on the Cookie Run Wiki</a>. © Devsisters.</p>
           </div></div>`;
         BB.$('#ox').onclick = () => dlg.close();
-        const show = k => { const fr = BB.$('#ovf'), cut = o.cut?.[k], hw = fr.clientHeight / fr.clientWidth || 1.25; fr.innerHTML = !cut ? NOART(o.cookie) : `<span class="bgname ${nameSide(cut)}" aria-hidden="true">${esc(o.cookie.short)}</span>${fig(cut, o.name, { hw, area: .8, zmax: 1.06 })}`; replay(fr); };
+        const show = k => { const fr = BB.$('#ovf'), cut = o.cut?.[k], hw = fr.clientHeight / fr.clientWidth || 1.25; fr.innerHTML = !cut ? `<div class="kart none">${NOART(o.cookie)}</div>` : BB.kart(cut, o.name, { cls: 'big', min: .8, max: 1.6, eager: true, behind: `<span class="kname" aria-hidden="true">${esc(o.cookie.short)}</span>` }); replay(fr); };
         BB.$('#ovk')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; BB.$$('#ovk button').forEach(x => x.setAttribute('aria-pressed', x === b)); show(b.dataset.k); });
         BB.$('#oown1').onchange = () => { toggleCostume(o.id); draw(); };
         dlg.showModal(); show(views[0]?.[0]);

@@ -39,6 +39,8 @@
   const OKEY = 'ovensmash:outfits';
   const outfitsOwned = () => store.get(OKEY, {});
   const toggleOutfit = id => { const o = outfitsOwned(); if (o[id]) delete o[id]; else o[id] = true; store.set(OKEY, o); return !!o[id]; };
+  // An "Original" outfit is the Cookie's default look, so its illustration is the Cookie's own.
+  COOKIES.forEach(c => c.costumes.forEach(o => { if (o.rarity === 'original' && !o.cut?.art && c.img.cut?.art) { o.cut = { ...o.cut, art: c.img.cut.art }; o.by = { ...o.by, art: c.img.by?.art || 'wiki' }; } }));
   const OUTFITS = COOKIES.flatMap(c => c.costumes.map(o => Object.assign({ cookie: c }, o)));
   const outfitById = Object.fromEntries(OUTFITS.map(o => [o.id, o]));
   const outfitSrc = o => o.cookie.wiki + '/Costumes#' + encodeURIComponent(o.name.replace(/ /g, '_'));
@@ -66,10 +68,10 @@
   const links = list => `<p class="links">${list.map(([h, t, attrs = '']) => `<a href="${h}" ${attrs}>${esc(t)} ${icon('arrow')}</a>`).join('')}</p>`;
   function dirTag(text) { const d = E.direction(text); return d === 'up' ? '<span class="tag up" title="Buff">▲</span>' : d === 'down' ? '<span class="tag down" title="Nerf">▼</span>' : '<span class="tag" title="Adjustment">●</span>'; }
 
-  const cookieCard = (c, i, a, dimUnowned) => { const m = a[c.id]; return `<a class="ccard ${dimUnowned && !m?.owned ? 'unowned' : ''}" href="#os-cookie-${c.id}" style="--i:${i}">
-    <div class="frame">${fig(c.img.cut?.art || c.img.cut?.stand, c.name, { ...CARD, over: ART[c.id], fallback: NOART(c) })}</div>
-    ${isNew(c) ? '<span class="flag tag new">New</span>' : ''}${m?.owned ? `<span class="own">Lv ${m.level || 1}</span>` : ''}
-    <div class="meta"><b>${esc(c.name)}</b><span>${rarityImg(c.rarity)} ${esc(ROLE[c.role]?.label)}</span></div></a>`; };
+  const cookieCard = (c, i, a, dimUnowned) => { const m = a[c.id]; return `<a class="kcard ${dimUnowned && !m?.owned ? 'unowned' : ''}" href="#os-cookie-${c.id}" style="--i:${i}">
+    ${BB.kart(c.img.cut?.art || c.img.cut?.stand, c.name, { fallback: NOART(c) })}
+    <div class="kbadges">${isNew(c) ? '<span class="tag new">New</span>' : ''}${m?.owned ? `<span class="tag own">Lv ${m.level || 1}</span>` : ''}</div>
+    <div class="kmeta"><b>${esc(c.name)}</b><span>${rarityImg(c.rarity)}<i>${esc(ROLE[c.role]?.label)}</i></span></div></a>`; };
 
   const FAV = BB.favs('ovensmash'), REC = BB.recent('ovensmash');
   const returning = () => owned().length > 0 || FAV.list().length > 0 || REC.list().length > 0;
@@ -101,6 +103,14 @@
     ];
     const ret = returning();
     const stepsHtml = `<div class="steps">${steps.map(([h, t, d, go], i) => `<a class="step" href="${h}"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p><span class="go">${go} ${icon('arrow')}</span></a>`).join('')}</div>`;
+    const b0 = E.build(latest.id);
+    const show = BB.showcase({ href: `#os-cookie-${latest.id}`, cut: latest.img.cut?.art || latest.img.cut?.stand, name: latest.name, short: latest.short,
+      eyebrow: `<span>${isNew(latest) ? 'New Cookie' : 'Newest Cookie'}</span> · <span>Released</span> ${BB.date(latest.released)}`,
+      pills: rarity(latest.rarity) + role(latest.role), quote: latest.quote, fact: BB.funFact(latest) || (latest.ko && latest.ko !== 'TBA' ? `In Korean, ${latest.short} is called ${latest.ko}.` : null) || b0?.note,
+      actions: `<a class="btn primary" href="#os-cookie-${latest.id}"><span>How to play</span><span>${esc(latest.short)}</span></a><a class="btn" href="#os-cookies">All Cookies</a>`,
+      patchHref: '#os-patches', patchTag: `Patch ${M.patch.version}`,
+      patchText: patched.length ? `<b>${patched.length}</b> <span>Cookies changed</span> <span class="mute">· ${patched.slice(0, 4).map(x => esc(x.short)).join(', ')}${patched.length > 4 ? '…' : ''}</span>` : '<span>Every balance change since launch</span>' });
+    if (show) return show + (ret ? `${dash()}<details class="more sec"><summary>New to Batchbook? Quick guide</summary>${stepsHtml}</details>` : `<section class="sec"><header><h2>New here? Start with these</h2><p>A simple guide to every Cookie in OvenSmash: how to build them, which game modes they're best at, and who to team them with.</p></header>${stepsHtml}</section>`) + rest();
     return ret ? `${dash()}<details class="more sec"><summary>New to Batchbook? Quick guide</summary>${stepsHtml}</details>` + rest() : `
     <section class="hero">
       <div class="in">
@@ -114,18 +124,6 @@
 
     <section class="sec"><header><h2>New here? Start with these</h2></header>${stepsHtml}</section>` + rest();
     function rest() { return `
-    <section class="sec"><header><h2>Newest Cookie</h2><p>Released ${BB.date(latest.released)}</p></header>
-      <a class="feature" href="#os-cookie-${latest.id}">
-        <div class="frame boxed"><span class="bgname ${nameSide(latest.img.cut?.art)}" aria-hidden="true">${esc(latest.short)}</span>${fig(latest.img.cut?.art, latest.name, { hw: 1, area: .78, zmax: 1.1, over: ART[latest.id] })}</div>
-        <div class="txt">
-          <div class="row">${rarity(latest.rarity)}${role(latest.role)}${isNew(latest) ? '<span class="tag new">New</span>' : ''}</div>
-          <h2>${esc(latest.name)}</h2>
-          ${latest.quote ? `<p class="quote">“${esc(latest.quote)}”</p>` : ''}
-          <p class="mute">${esc(E.build(latest.id)?.note || '')}</p>
-          <span class="link">See how to play ${esc(latest.short)} →</span>
-        </div>
-      </a>
-    </section>
 
     <section class="sec"><header><h2>Latest balance changes</h2><p>${patched.length} Cookies changed in ${esc(M.patch.version)} · ▲ stronger ▼ weaker ● changed</p></header>
       <div class="grid g2">${patched.map(c => { const e = c.changelog.find(x => x.version === M.patch.version); return `<div class="card stack">${ck(c, `${esc(ROLE[c.role]?.label)} · ${cap(c.rarity)}`)}<ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px">${e.changes.map(ch => `<li>${dirTag(ch)} ${rich(ch)}</li>`).join('')}</ul></div>`; }).join('') || '<p class="empty">No balance changes recorded for this patch yet.</p>'}</div>
@@ -189,7 +187,7 @@
     const lv = m.owned ? (m.level || 1) : 1;
     return `<div class="cd ${BB.artShape(c.img.cut?.art) === 'wide' ? 'wide' : ''}">
       <div class="portrait" id="pt">
-        <div class="frame boxed" id="ptf"></div>
+        <div class="vframe" id="ptf"></div>
         <div class="seg" id="ptk"><button data-k="art" aria-pressed="true">Illustration</button>${c.img.cut?.stand ? '<button data-k="stand" aria-pressed="false">In game</button>' : ''}</div>
         ${c.costumes.some(o => o.cut?.art || o.cut?.img) ? `<div class="stack" style="gap:6px"><span class="small mute">Outfits · tap to try one on</span><div class="ostrip" id="pto"><button data-o="" aria-pressed="true" title="Default">${thumb(c.img.cut?.stand || c.img.cut?.art, c.short)}</button>${c.costumes.filter(o => o.cut?.art || o.cut?.img).map(o => `<button data-o="${esc(o.id)}" aria-pressed="false" title="${esc(o.name)}">${thumb(o.cut?.art || o.cut?.img, o.name)}</button>`).join('')}</div><p class="small" id="pton" hidden></p></div>` : ''}
       </div>
@@ -240,7 +238,7 @@
           <p class="small mute" id="m-chips"></p>
         </section>
 
-        ${c.costumes.length ? `<section class="stack"><div class="row" style="justify-content:space-between"><h2>Outfits <span class="mute" style="font-size:16px">${c.costumes.length}</span></h2><a class="link small" href="#os-outfits" data-ocookie="${c.id}">See all in Outfits</a></div><div class="costumes">${c.costumes.map(x => `<figure><a href="#os-outfits" data-ofocus="${esc(x.id)}"><div class="frame boxed">${fig(x.cut?.art || x.cut?.img, x.name, { hw: 1, area: .78, zmax: 1.08, fallback: NOART(c) })}</div></a><figcaption><b>${esc(x.name)}</b><span>${x.rarity ? rarityImg(x.rarity) : ''}</span></figcaption></figure>`).join('')}</div></section>` : ''}
+        ${c.costumes.length ? `<section class="stack"><div class="row" style="justify-content:space-between"><h2>Outfits <span class="mute" style="font-size:16px">${c.costumes.length}</span></h2><a class="link small" href="#os-outfits" data-ocookie="${c.id}">See all in Outfits</a></div><div class="costumes">${c.costumes.map(x => `<figure><a href="#os-outfits" data-ofocus="${esc(x.id)}">${BB.kart(x.cut?.art || x.cut?.img, x.name, { fallback: NOART(c) })}</a><figcaption><b>${esc(x.name)}</b><span>${x.rarity ? rarityImg(x.rarity) : ''}</span></figcaption></figure>`).join('')}</div></section>` : ''}
 
         ${c.changelog.length ? `<details class="more"><summary>Balance history <span class="mute small">${c.changelog.length} patch${c.changelog.length > 1 ? 'es' : ''}</span></summary><div class="timeline">${c.changelog.map(e => `<div class="ev"><b>${esc(e.version)}</b> <span class="mute small">${esc(e.date)}</span><ul>${e.changes.map(ch => `<li>${dirTag(ch)} ${rich(ch)}</li>`).join('')}</ul></div>`).join('')}</div></details>` : ''}
         ${c.trivia.length || c.released ? `<details class="more"><summary>Trivia and details</summary><div class="stack"><dl class="kv small"><dt>Released</dt><dd>${BB.date(c.released)}</dd>${c.ko && c.ko !== 'TBA' ? `<dt>Korean</dt><dd>${esc(c.ko)}</dd>` : ''}${c.va.en ? `<dt>English VA</dt><dd>${esc(c.va.en)}</dd>` : ''}${c.va.ko ? `<dt>Korean VA</dt><dd>${esc(c.va.ko)}</dd>` : ''}</dl>${c.trivia.length ? `<ul class="prose">${c.trivia.map(x => `<li>${rich(x)}</li>`).join('')}</ul>` : ''}</div></details>` : ''}
@@ -258,8 +256,7 @@
         const f = BB.$('#ptf'); if (!f) return;
         const wide = f.closest('.cd').classList.contains('wide'), hw = f.clientHeight / f.clientWidth || 1.25;
         const banner = wide && f.clientWidth > 640;
-        f.innerHTML = `<span class="bgname ${banner ? 'l' : nameSide(cut)}" aria-hidden="true">${esc(c.short)}</span>`
-          + fig(cut, o ? o.name : c.name, { hw, align: banner ? 'right' : '', area: wide ? .5 : .8, zmax: wide ? 1 : 1.08, wmax: wide ? .96 : 1, float: 40, over: !o && pv.k === 'art' ? ART[c.id] : null, fallback: NOART(c) });
+        f.innerHTML = cut ? BB.kart(cut, o ? o.name : c.name, { cls: 'big', min: .78, max: 1.7, eager: true, behind: `<span class="kname" aria-hidden="true">${esc(c.short)}</span>` }) : `<div class="kart none">${NOART(c)}</div>`;
         if (animate !== false) replay(f);
         const on = BB.$('#pton');
         if (on) { on.hidden = !o; if (o) on.innerHTML = `<b>${esc(o.name)}</b> ${o.rarity ? rarityImg(o.rarity) : ''}${o.series ? ' · ' + esc(o.series) : ''} · <a class="link" href="#os-outfits" data-ofocus="${esc(o.id)}">Details</a>`; }
@@ -543,13 +540,12 @@
   // Card shows the outfit's illustration; hovering (or pressing and holding) swaps to its in-game model.
   const outfitFig = o => {
     const a = o.cut?.art, m = o.cut?.img;
-    if (!a && !m) return `<div class="frame">${NOART(o.cookie)}</div>`;
-    const alt = a && m ? fig(m, `${o.name}, in game`, { ...CARD, zmax: 1.05 }).replace('class="fig ', 'class="fig alt ') : '';
-    return `<div class="frame${alt ? ' swap' : ''}">${fig(a || m, o.name, CARD)}${alt}</div>${alt ? '<span class="peekhint">In game</span>' : a ? '<span class="peekhint none">No 3D model yet</span>' : ''}`;
+    if (!a && !m) return `<div class="kart none">${NOART(o.cookie)}</div>`;
+    return BB.kart(a || m, o.name, { after: a ? '' : '<span class="kflag">No illustration yet</span>' });
   };
   route(/^os-outfits$/, () => {
     const rars = ['epic', 'rare', 'common', 'original'].filter(r => OUTFITS.some(o => o.rarity === r));
-    return head('Outfits', `All ${OUTFITS.length} OvenSmash outfits with their official art. Hover an outfit (or press and hold on a phone) to see its 3D model, tap it for details, and tick the ones you have.`) + `
+    return head('Outfits', `All ${OUTFITS.length} OvenSmash outfits with their official illustrations. Tap one for details and tick the ones you have.`) + `
     <div class="toolbar">
       <input id="oq" class="input" type="search" placeholder="Search outfits, Cookies or series" aria-label="Search outfits">
       <select id="ock" class="input" style="width:auto;flex:0 1 240px" aria-label="Cookie"><option value="">All Cookies</option>${[...COOKIES].sort((a, b) => a.name.localeCompare(b.name)).filter(c => c.costumes.length).map(c => `<option value="${c.id}">${esc(c.name)} (${c.costumes.length})</option>`).join('')}</select>
@@ -569,19 +565,19 @@
         setUi('ofilters', f);
         const own = outfitsOwned(), q = f.q.trim().toLowerCase();
         const list = OUTFITS.filter(o => (!q || (o.name + ' ' + o.cookie.name + ' ' + (o.series || '')).toLowerCase().includes(q)) && (!f.ck || o.cookie.id === f.ck) && (!f.rar || o.rarity === f.rar) && (f.own === 'all' || (f.own === 'owned') === !!own[o.id]))
-          .sort((a, b) => (!(a.cut?.art || a.cut?.img) - !(b.cut?.art || b.cut?.img)) || (b.released || '').localeCompare(a.released || ''));
+          .sort((a, b) => (!a.cut?.art - !b.cut?.art) || (!(a.cut?.art || a.cut?.img) - !(b.cut?.art || b.cut?.img)) || (b.released || '').localeCompare(a.released || ''));
         BB.$('#ocount').textContent = `${list.length} shown · ${Object.keys(own).length} ticked`;
-        BB.$('#ogrid').innerHTML = list.map((o, i) => `<div class="ccard" data-open="${esc(o.id)}" role="button" tabindex="0" aria-label="${esc(o.name)}" style="--i:${i}">
+        BB.$('#ogrid').innerHTML = list.map((o, i) => `<div class="kcard" data-open="${esc(o.id)}" role="button" tabindex="0" aria-label="${esc(o.name)}" style="--i:${i}">
           ${outfitFig(o)}
           <button class="chk" data-own="${esc(o.id)}" aria-pressed="${!!own[o.id]}" aria-label="I have ${esc(o.name)}" title="I have this">${icon('check')}</button>
-          <div class="meta"><b>${esc(o.name)}</b><span>${esc(o.cookie.short)} ${o.rarity === 'original' ? '<span class="rtext">Original</span>' : o.rarity ? rarityImg(o.rarity) : ''}</span></div></div>`).join('') || '<p class="empty" style="grid-column:1/-1">No outfits match. Try another search or filter.</p>';
+          <div class="kmeta"><b>${esc(o.name)}</b><span>${o.rarity === 'original' ? '<span class="rtext">Original</span>' : o.rarity ? rarityImg(o.rarity) : ''}<i>${esc(o.cookie.short)}</i></span></div></div>`).join('') || '<p class="empty" style="grid-column:1/-1">No outfits match. Try another search or filter.</p>';
       };
       const dlg = BB.$('#odlg');
       const open = id => {
         const o = outfitById[id]; if (!o) return;
         const views = [['art', 'Illustration'], ['img', 'In game']].filter(([k]) => o.cut?.[k]);
         BB.$('#obody').innerHTML = `<div class="oview">
-          <div class="stack" style="gap:10px"><div class="frame boxed" id="ovf"></div>
+          <div class="stack" style="gap:10px"><div class="vframe" id="ovf"></div>
             ${views.length > 1 ? `<div class="seg" id="ovk" style="justify-self:center">${views.map(([k, l], i) => `<button data-k="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>` : ''}</div>
           <div class="stack">
             <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="odn">${esc(o.name)}</h2><button class="iconbtn" id="ox" aria-label="Close">${icon('x')}</button></div>
@@ -594,8 +590,7 @@
         BB.$('#ox').onclick = () => dlg.close();
         const show = k => {
           const fr = BB.$('#ovf'), cut = o.cut?.[k], hw = fr.clientHeight / fr.clientWidth || 1.25;
-          fr.innerHTML = !k || !cut ? NOART(o.cookie)
-            : `<span class="bgname ${nameSide(cut)}" aria-hidden="true">${esc(o.cookie.short)}</span>${fig(cut, o.name, { hw, area: .8, zmax: 1.06 })}`;
+          fr.innerHTML = !k || !cut ? `<div class="kart none">${NOART(o.cookie)}</div>` : BB.kart(cut, o.name, { cls: 'big', min: .8, max: 1.6, eager: true, behind: `<span class="kname" aria-hidden="true">${esc(o.cookie.short)}</span>` });
           replay(fr);
         };
         BB.$('#ovk')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; BB.$$('#ovk button').forEach(x => x.setAttribute('aria-pressed', x === b)); show(b.dataset.k); });
@@ -607,9 +602,9 @@
       // Press and hold on touch screens shows the in-game model, like hovering with a mouse.
       let hold = null;
       const unpeek = () => { clearTimeout(hold); BB.$$('#ogrid .peek').forEach(x => x.classList.remove('peek')); };
-      grid.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const c = e.target.closest('.ccard'); if (!c || e.target.closest('[data-own]')) return; hold = setTimeout(() => { c.classList.add('peek'); c.dataset.peeked = '1'; }, 280); });
+      grid.addEventListener('pointerdown', () => {});
       ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => grid.addEventListener(t, unpeek));
-      grid.addEventListener('contextmenu', e => { if (e.target.closest('.ccard')) e.preventDefault(); });
+      grid.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-open]')) open(e.target.dataset.open); });
       grid.addEventListener('click', e => {
         const own = e.target.closest('[data-own]');
         if (own) { e.stopPropagation(); const on = toggleOutfit(own.dataset.own); own.setAttribute('aria-pressed', on); BB.$('#ocount').textContent = BB.$('#ocount').textContent.replace(/\d+ ticked/, `${Object.keys(outfitsOwned()).length} ticked`); if (f.own !== 'all') draw(); return; }

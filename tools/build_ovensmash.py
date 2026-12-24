@@ -93,6 +93,7 @@ def files_wanted():
         f += [f'File:Cros head {s}.png', f'File:Cros illustration {s}.png', f'File:Cros standard {s}.png']
     for v in cos_pages.values():
         f += ['File:' + first_file(m) for m in re.findall(r'image1\s*=\s*([^|}\n]+)', v)]
+        f += ['File:' + m.strip()[:1].upper() + m.strip()[1:] for m in re.findall(r'([^\n|<>=]+\.(?:png|jpg|webp))\|', v)]   # every gallery file
         f += ['File:' + m.strip() for m in re.findall(r'\|\s*image\d?\s*=\s*([^|}\n]+\.(?:png|jpg|webp))', v)]
         for t in re.findall(r'title2\s*=\s*([^|}\n]+)', v):
             l = t.strip().lower()
@@ -176,9 +177,13 @@ def parse_costumes(text):
         _, p = split_params(body)
         title = clean(p.get('title2') or p.get('title') or '', names, False)
         l = title.lower()
+        # image1 is a gallery: 'file|Standing' and 'file|Illustration' (the illustration often has its own name)
+        gal = [(f.strip(), c.strip().lower()) for f, c in re.findall(r'([^\n|<>=]+\.(?:png|jpg|webp))\|([^\n<|]*)', body)]   # raw text: the gallery's own pipes split params
+        art_file = next((f for f, c in gal if 'illustration' in c), None)
+        std_file = next((f for f, c in gal if c in ('standing', 'default', 'model', 'in-game')), None) or first_file(p.get('image1'))
         out.append({'name': title, 'rarity': (p.get('rarity') or '').lower() or None,
-                    'img': img(first_file(p.get('image1'))) or img(f'Cros standard {l}.png'),
-                    'art': img(f'Cros illustration {l}.png'), 'icon': img(f'Cros profile icon {l}.png'), 'released': iso_date(p.get('release_date')),
+                    'img': img(std_file) or img(f'Cros standard {l}.png'),
+                    'art': img(art_file) or img(f'Cros illustration {l}.png'), 'icon': img(f'Cros profile icon {l}.png'), 'released': iso_date(p.get('release_date')),
                     'series': clean(p.get('costume_set', ''), names, False) or None})
     # descriptions: first italic paragraph after each infobox
     blocks = re.split(r'^=[^=].*?=\s*$', text, flags=re.M)[1:]
@@ -289,7 +294,20 @@ def card(rel, cid, size=560, pad=0.06):
     canvas.save(os.path.join(ROOT, out), 'WEBP', quality=84, method=6)
     return out
 
+CUTS_PATH = os.path.join(CACHE, 'cuts.json')
+CUTS = json.load(open(CUTS_PATH)) if os.path.exists(CUTS_PATH) else {}
+
 def cut(rel, cid, maxside=820):
+    if not rel: return None
+    out_rel = f'assets/img/os/cut-{cid}.webp'
+    key = f'{rel}|{os.path.getmtime(os.path.join(ROOT, rel))}|{maxside}'
+    if CUTS.get(out_rel, {}).get('key') == key and os.path.exists(os.path.join(ROOT, out_rel)):
+        return CUTS[out_rel]['m']
+    m = _cut(rel, cid, maxside)
+    if m: CUTS[out_rel] = {'key': key, 'm': m}
+    return m
+
+def _cut(rel, cid, maxside=820):
     """Trim a figure to its own silhouette and measure it, so the site can stage each
     Cookie to its shape: ar = width/height of the figure, (fx, fy) = where the head sits
     (alpha centroid of the top third), both 0..1 of the trimmed image."""
@@ -372,6 +390,7 @@ promo = {k: localize(v, 1600) for k, v in promo.items()}
 rarityIcons = {k: localize(v, 96) for k, v in rarityIcons.items()}
 uiIcons = {k: localize(v, 64) for k, v in uiIcons.items()}
 
+json.dump(CUTS, open(CUTS_PATH, 'w'))
 data = {'generated': datetime.date.today().isoformat(), 'source': 'https://cookierun.wiki/w/List_of_Cookies/OvenSmash',
         'cookies': cookies, 'spells': spells, 'promo': promo, 'rarityIcons': rarityIcons, 'uiIcons': uiIcons, 'credits': credits, 'imageSources': IMAGE_SOURCES}
 with open(OUT, 'w') as f:
