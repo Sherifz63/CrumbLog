@@ -5,15 +5,15 @@
   /* ---------- hub-level pages (the OvenSmash home answers #, #home and #os) ---------- */
   route(/^about$/, () => {
     const os = BB.os, M = os?.M;
-    return `<header class="pagehead"><h1>About CrumbLog</h1><p>An unofficial, fan-made companion for the Cookie Run games. It is not affiliated with or endorsed by Devsisters.</p></header>
+    return `${BB.masthead('About CrumbLog', 'An unofficial, fan-made companion for the Cookie Run games. It is not affiliated with or endorsed by Devsisters.')}
     <div class="prose">
       <h2>Why it exists</h2>
-      <p>Game data is scattered across wikis, patch notes, videos and tier lists that disagree with each other. CrumbLog gathers it in one place, keeps track of where each fact came from, and does the tedious maths for you. AI is used the way it should be: to read, organise, cross-check and calculate. Nothing on this site is generated art. Every image is official artwork credited to the Cookie Run Wiki: Cookie illustrations, in-game models and costume illustrations for both games. Cookies and costumes are always shown with their art, never icons. Each figure is trimmed and staged to its own shape, so tall Cookies, wide poses and chibi models each get a frame that suits them.</p>
+      <p>Game data is scattered across wikis, patch notes, videos and tier lists that disagree with each other. CrumbLog gathers it in one place, keeps track of where each fact came from, and does the tedious maths for you. AI is used the way it should be: to read, organise, cross-check and calculate. Nothing on this site is generated art. Every image is official Cookie Run artwork. Figures are trimmed and sized by how much space they really fill, so a tall Cookie and a wide pose look equally big.</p>
       <h2>Where the data comes from</h2>
       <ul>${M ? Object.values(M.sources).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>: ${esc(s.what)}</li>`).join('') : ''}</ul>
-      <p>The OvenSmash database (${os ? os.D.cookies.length : 0} Cookies, generated ${os ? BB.date(os.D.generated) : ''}) and the Tower of Adventures database (${BB.toa ? BB.toa.D.cookies.length : 0} Cookies, ${BB.toa ? BB.toa.D.cookies.reduce((n, c) => n + c.costumes.length, 0) : 0} costumes, generated ${BB.toa ? BB.date(BB.toa.D.generated) : ''}) are rebuilt by scripts that reads the wiki's public API, so after each patch the stats, skills and changelogs update in one step.</p>
+      <p>The OvenSmash database (${os ? os.D.cookies.length : 0} Cookies, generated ${os ? BB.date(os.D.generated) : ''}) and the Tower of Adventures database (${BB.toa ? BB.toa.D.cookies.length : 0} Cookies, ${BB.toa ? BB.toa.D.cookies.reduce((n, c) => n + c.costumes.length, 0) : 0} costumes, generated ${BB.toa ? BB.date(BB.toa.D.generated) : ''}) are rebuilt by scripts that read the wiki's public API, so after each patch the stats, skills and changelogs update in one step.</p>
       <h2>Where the images come from</h2>
-      <p>Illustrations and 3D models currently come from the Cookie Run Wiki. CrumbLog is set up to prefer official Devsisters illustration assets and CookieRun Comic Studio 3D models as soon as they are added; every Cookie and outfit page names the source of its images.</p>
+      <p>Most illustrations and in-game pictures come from the Cookie Run Wiki. ${os ? os.D.cookies.flatMap(c => c.costumes).filter(o => o.by?.art === 'illustrations').length : 0} OvenSmash outfit illustrations the wiki doesn't have come from the fan kit Devsisters shares publicly. A few outfits have no published illustration yet, so they show their in-game look or a note instead. Every Cookie and outfit names the source of its images.</p>
       <p>Font: Commissioner by The Commissioner Project Authors, under the SIL Open Font License.</p>
       <h2>How the analysis works</h2>
       <ul>
@@ -35,7 +35,7 @@
   /* ---------- accounts: several on one device, each with its own saved Cookies ---------- */
   route(/^account$/, () => {
     const A = BB.accounts, cur = A.current();
-    return `<header class="pagehead"><h1>Accounts</h1><p>Each account keeps its own OvenSmash and Tower of Adventures collection, costumes and teams. Use one per game account, or one for each person sharing this device.</p></header>
+    return `${BB.masthead('Accounts', 'Each account keeps its own OvenSmash and Tower of Adventures collection, costumes and teams. Use one per game account, or one for each person sharing this device.')}
     <section class="stack"><h2>Your accounts</h2>
       <div class="stack" id="alist" style="gap:10px">${A.list().map(x => `<div class="card row acct ${x.id === cur ? 'on' : ''}" data-id="${x.id}">
         <span class="av">${esc((x.name.trim()[0] || '?').toUpperCase())}</span>

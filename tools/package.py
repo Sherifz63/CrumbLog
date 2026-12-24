@@ -12,7 +12,7 @@ import base64, os, re, subprocess, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, 'dist')
-SKIP = ('tools/', 'README.md', '.gitignore')
+SKIP = ('tools/', 'sources/', 'README.md', '.gitignore')
 
 files = [f for f in subprocess.check_output(['git', 'ls-files'], cwd=ROOT, text=True).split('\n')
          if f and not f.startswith(SKIP)]

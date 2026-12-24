@@ -8,27 +8,8 @@
   const COOKIES = D.cookies;
   const newest = [...COOKIES].sort((a, b) => (b.released || '').localeCompare(a.released || ''));
   const cap = s => (s || '').charAt(0).toUpperCase() + (s || '').slice(1);
-  const SRCNAME = Object.assign({ wiki: 'Cookie Run Wiki', models: 'CookieRun Comic Studio', illustrations: 'Devsisters (official assets)' }, D.imageSources);
+  const SRCNAME = Object.assign({ wiki: 'Cookie Run Wiki', models: 'CookieRun Comic Studio', illustrations: 'Devsisters (official OvenSmash fan kit)' }, D.imageSources);
   const madeBy = by => { by = by || {}; const art = SRCNAME[by.art || 'wiki'], model = SRCNAME[by.stand || by.img || 'wiki']; return art === model ? `Images: ${esc(art)}` : `Illustration: ${esc(art)} · 3D model: ${esc(model)}`; };
-
-  /* ---------- figures ----------
-     Every figure stands in a frame; a box covers its lower part and the top stands free. */
-  const ART = M.art || {};                         // optional hand-tuned overrides per Cookie
-  const CARD = { hw: 1, area: .78, zmax: 1.12 };   // card frames are square
-  const NOART = (c, label = 'Art not on the wiki yet') => `<div class="noart"><b>${esc(c.short)}</b><span>${label}</span></div>`;
-  const fig = (cut, alt, opt) => BB.art(cut, alt, opt);
-  const nameSide = cut => cut && cut.fx < .5 ? 'r' : '';
-  const thumb = (cut, alt) => `<span class="frame thumb">${fig(cut, alt, { hw: 1, area: .9, zmax: 1 })}</span>`;
-  const trio = list => list.map((c, i) => {
-    const k = c.img.cut?.stand || c.img.cut?.art; if (!k) return '';
-    let h = (i ? 66 : 86) * Math.min(1.1, Math.max(.6, Math.sqrt(.8 / k.ar)));
-    h = Math.min(h, (i ? 46 : 62) / (k.ar * .8));   // stage is 5:4, keep wide poses from crowding
-    return `<img class="h" src="${esc(k.src)}" alt="${esc(c.name)}" style="height:${h.toFixed(1)}%">`;
-  }).join('');
-  E.trio = trio;
-  let repaint = null;
-  addEventListener('resize', () => { clearTimeout(repaint?.t); if (repaint) repaint.t = setTimeout(() => repaint?.(), 120); });
-  const replay = el => { el.classList.remove('anim'); void el.offsetWidth; el.classList.add('anim'); };
 
   /* ---------- account state (BB.store keeps it per CrumbLog account) ---------- */
   const KEY = 'ovensmash:collection';
@@ -59,26 +40,97 @@
   const changedLatest = c => E.changedIn(c, M.patch.version);
   const modeName = id => MODES.find(m => m.id === id)?.name || id;
   const bars = (t, keys = E.TRAITS) => `<div class="bars">${keys.map(k => `<div class="bar"><span>${E.TRAIT_LABEL[k]}</span><i><b style="width:${(t[k] / 5) * 100}%"></b></i><span class="num">${t[k].toFixed(1)}</span></div>`).join('')}</div>`;
-  const fitBar = (label, s, href, mode) => `<div class="bar"><span>${href ? `<a href="${href}"${mode ? ` data-mode="${mode}"` : ''}>${esc(label)}</a>` : esc(label)}</span><i><b style="width:${Math.min(100, s)}%"></b></i><span class="num">${s}</span></div>`;
   const srcTag = s => s === 'bb' ? '<span class="tag" title="No published guide yet: picked by CrumbLog from the skill numbers">CrumbLog pick</span>' : `<a class="tag" href="${esc(M.sources.pgb.url)}" target="_blank" rel="noopener">Pocket Gamer guide</a>`;
   const passiveChip = id => { const p = E.passive(id); return p ? `<span class="pill" title="${esc(p.effect)}">${esc(p.name)}</span>` : ''; };
   const avgFit = id => Math.round(MODES.filter(m => !m.size4).reduce((a, m) => a + E.modeFit(id, m.id), 0) / MODES.filter(m => !m.size4).length);
-  const head = (title, sub, crumbs) => `<header class="pagehead">${crumbs ? `<nav class="crumbs">${crumbs}</nav>` : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</header>`;
+  const head = (title, sub, crumbs) => BB.masthead(title, sub, { crumbs });
   const crumbs = (...parts) => [`<a href="#os">Home</a>`, ...parts].join('<span>/</span>');
   const links = list => `<p class="links">${list.map(([h, t, attrs = '']) => `<a href="${h}" ${attrs}>${esc(t)} ${icon('arrow')}</a>`).join('')}</p>`;
   function dirTag(text) { const d = E.direction(text); return d === 'up' ? '<span class="tag up" title="Buff">▲</span>' : d === 'down' ? '<span class="tag down" title="Nerf">▼</span>' : '<span class="tag" title="Adjustment">●</span>'; }
 
-  const cookieCard = (c, i, a, dimUnowned) => { const m = a[c.id]; return `<a class="kcard ${dimUnowned && !m?.owned ? 'unowned' : ''}" href="#os-cookie-${c.id}" style="--i:${i}">
-    ${BB.kart(c.img.cut?.art || c.img.cut?.stand, c.name, { fallback: NOART(c) })}
-    <div class="kbadges">${isNew(c) ? '<span class="tag new">New</span>' : ''}${m?.owned ? `<span class="tag own">Lv ${m.level || 1}</span>` : ''}</div>
-    <div class="kmeta"><b>${esc(c.name)}</b><span>${rarityImg(c.rarity)}<i>${esc(ROLE[c.role]?.label)}</i></span></div></a>`; };
+  /* ---------- a Cookie on the counter ---------- */
+  const artOf = c => c.img.cut?.art || c.img.cut?.stand;
+  const bestOf = Object.fromEntries(COOKIES.map(c => [c.id, E.bestModes(c.id, 4)]));
+  const seatOf = (c, a = acct(), byRole) => { const m = a[c.id]; return { id: c.id, href: `#os-cookie-${c.id}`, name: c.short, cut: artOf(c),
+    sub: `<span>${esc(byRole ? cap(c.rarity) : ROLE[c.role]?.label)}</span>${m?.owned ? ` <span class="lv">Lv ${m.level || 1}</span>` : ''}`,
+    hint: `${esc(bestOf[c.id][0].m.name)} ${bestOf[c.id][0].s}`, tag: isNew(c) ? 'New' : '' }; };
+  const openCookie = (id, from, ids) => BB.theatre({ ids: ids || newest.map(c => c.id), id, from, view: cookieView, pre: x => byId[x] && artOf(byId[x]), onclose: () => dispatchEvent(new Event('bb:closed')) });
+  const crewOf = list => BB.crew(list.map(({ c, sub }) => ({ id: c.id, href: `#os-cookie-${c.id}`, name: c.short, sub, cut: artOf(c) })));
+
+  /* where a Cookie's numbers stand in the roster */
+  const rank = (id, f) => COOKIES.filter(c => f(c) > f(byId[id])).length + 1;
+  const avgTrait = Object.fromEntries(E.TRAITS.map(k => [k, COOKIES.reduce((s, c) => s + E.traits[c.id][k], 0) / COOKIES.length]));
+  const radarOf = id => BB.radar(E.TRAITS.filter(k => k !== 'demolition').map(k => ({ label: E.TRAIT_LABEL[k], v: E.traits[id][k], avg: avgTrait[k] })));
+  const maxHp = Math.max(...COOKIES.map(c => c.base.hp));
+  const partnersOf = id => COOKIES.filter(x => x.id !== id).map(x => ({ x, s: E.teamScore([id, x.id], bestOf[id][0].m.id) })).sort((p, q) => q.s - p.s).slice(0, 4);
+  const cdOf = v => v.cd ? esc(/sec/.test(v.cd) ? v.cd : v.cd + ' sec') : '';
+  const effs = v => v.effects.length ? `<div class="eff">${v.effects.map(([k, val]) => `<span>${esc(k)} <b>${esc(val)}</b></span>`).join('')}</div>` : '';
+
+  /* the whole build as rows that open: what it is called, how long it takes, what it does */
+  function kitOf(c, group) {
+    const b = E.build(c.id), rows = [];
+    for (const [k, label] of [['special', 'Special'], ['ultimate', 'Ultimate'], ['basic', 'Basic attack']]) {
+      const s = c.skills[k]; if (!s) continue;
+      const rec = k === 'special' ? b?.spIdx : k === 'ultimate' ? b?.ulIdx : 0, v = s.variants[rec >= 0 ? rec : 0], rest = s.variants.filter(x => x !== v);
+      rows.push({ kind: label, name: v.name, side: cdOf(v), open: k === 'special', body: `<p>${rich(v.desc)}</p>${effs(v)}${rest.length ? `<p class="small mute">${rest.map(x => `<b>${esc(x.name)}</b>`).join(', ')}</p>` : ''}` });
+    }
+    (b?.p || []).forEach((p, i) => { const x = E.passive(p); if (x) rows.push({ kind: 'Passive', name: x.name, side: `Lv ${i ? 10 : 8}`, body: `<p>${esc(x.effect)}</p><p class="small mute">${esc(x.best)}</p>` }); });
+    return BB.kit(rows, group);
+  }
+
+  /* ---------- the pop-up for one Cookie ---------- */
+  function cookieView(id) {
+    const c = byId[id]; if (!c) return null;
+    const b = E.build(id), m = mine(id), best = bestOf[id], hr = rank(id, x => x.base.hp), pals = partnersOf(id);
+    const worn = c.costumes.filter(o => o.cut?.art && o.rarity !== 'original');
+    const last = c.changelog[0];
+    return {
+      name: c.name, back: c.short,
+      looks: [['Illustration', c.img.cut?.art], ['In game', c.img.cut?.stand]].filter(x => x[1]).map(([label, cut]) => ({ label, cut })),
+      strip: worn.length ? { label: 'Outfits', items: worn.map(o => ({ id: o.id, name: o.name, cut: o.cut.art })) } : null,
+      acts: favBtn(id),
+      html: `<header class="th-h"><div class="row">${rarityImg(c.rarity)}<span>${esc(ROLE[c.role]?.label)}</span>${isNew(c) ? '<span class="tag new">New</span>' : ''}</div><h2 id="th-name">${esc(c.name)}</h2>
+          ${b?.note ? `<p class="lead">${esc(b.note)}</p>` : c.quote ? `<p class="lead">“${esc(c.quote)}”</p>` : ''}</header>
+        <section class="meters">
+          ${BB.meter('HP at max level', fmt(E.statsAt(c, M.maxLevel).hp), c.base.hp / maxHp * 100, `#${hr} / ${COOKIES.length}`)}
+          ${BB.meter(best[0].m.name, best[0].s, best[0].s, 'Best mode')}
+          ${BB.meter(best[1].m.name, best[1].s, best[1].s, 'Second best')}
+        </section>
+        <section class="th-two"><div><h3>Strengths</h3>${radarOf(id)}<p class="key"><i></i><span>${esc(c.short)}</span><i class="avg"></i><span>Average Cookie</span></p></div>
+          <div><h3>Good teammates</h3>${crewOf(pals.map(p => ({ c: p.x, sub: esc(ROLE[p.x.role]?.label) })))}</div></section>
+        <section><div class="th-sh"><h3>Build</h3>${b ? srcTag(b.src) : ''}</div>${kitOf(c, 'th-kit')}</section>
+        ${last ? `<section><div class="th-sh"><h3>Last balance change</h3><span class="small mute">${esc(last.version)} · ${esc(last.date)}</span></div><ul class="chg">${last.changes.slice(0, 4).map(ch => `<li>${dirTag(ch)} <span>${rich(ch)}</span></li>`).join('')}</ul></section>` : ''}
+        ${mineForm(c, m)}
+        <footer class="th-f"><a class="btn primary" href="#os-cookie-${id}">Open full page</a><a class="btn" href="#os-team" data-teamup="${id}">Build a team</a><a class="btn" href="#os-compare" data-cmp="${id}">Compare</a></footer>`,
+      after(root) { REC.push(id); bindFav(id); bindMine(c, root); },
+    };
+  }
+  /* "I have this" and level, shared by the pop-up and the Cookie page */
+  const mineForm = (c, m) => `<section class="minebox"><label class="switch"><input type="checkbox" data-m="own" ${m.owned ? 'checked' : ''}><i></i><b>I have this Cookie</b></label>
+      <div class="minerow"><label><span>Level</span><input type="range" data-m="lv" min="1" max="${M.maxLevel}" value="${m.level || 1}"><b class="num" data-m="lvv">${m.level || 1}</b></label>
+      <label><span>Oven Crowns</span><input class="input" data-m="cr" type="number" min="0" inputmode="numeric" value="${esc(m.crowns || '')}" placeholder="0"></label></div>
+      <div class="minestats" data-m="stats"></div></section>`;
+  function bindMine(c, root) {
+    const q = k => root.querySelector(`[data-m="${k}"]`), own = q('own'), lv = q('lv'), cr = q('cr'), b = E.build(c.id);
+    const stats = () => {
+      const L = +lv.value, s = E.statsAt(c, L, b?.p || []), next = E.chipsTo(c.rarity, L, L + 1), un = M.unlocks.find(u => u.lv > L);
+      q('lvv').textContent = L;
+      q('stats').innerHTML = `<span>HP <b class="num">${fmt(s.hp)}</b></span><span>ATK <b class="num">${fmt(s.atk)}</b></span><span>${L >= M.maxLevel ? '<b>Max level</b>' : `Next level <b class="num">${next == null ? '?' : fmt(next)}</b> Soulchips`}</span>${un ? `<span>Lv ${un.lv}: ${esc(un.what)}</span>` : ''}`;
+    };
+    const save = () => setMine(c.id, { owned: own.checked, level: +lv.value, crowns: Math.max(0, +cr.value || 0) });
+    lv.addEventListener('input', stats);
+    lv.addEventListener('change', () => { own.checked = true; save(); });
+    cr.addEventListener('change', () => { own.checked = true; save(); });
+    own.addEventListener('change', () => { save(); BB.toast(own.checked ? 'Added to My Cookies' : 'Removed from My Cookies'); });
+    stats();
+  }
 
   const FAV = BB.favs('ovensmash'), REC = BB.recent('ovensmash');
   const returning = () => owned().length > 0 || FAV.list().length > 0 || REC.list().length > 0;
   const favBtn = id => `<button class="iconbtn favbtn" id="favbtn" aria-pressed="${FAV.has(id)}" title="${FAV.has(id) ? 'Remove from favourites' : 'Add to favourites'}" aria-label="${FAV.has(id) ? 'Remove from favourites' : 'Add to favourites'}">${icon('star')}</button>`;
   const bindFav = id => BB.$('#favbtn')?.addEventListener('click', e => { const on = FAV.toggle(id), b = e.currentTarget; b.setAttribute('aria-pressed', on); b.title = b.ariaLabel = on ? 'Remove from favourites' : 'Add to favourites'; BB.toast(on ? 'Added to favourites' : 'Removed from favourites'); });
   function dash() {
-    const a = acct(), mineList = owned(), cards = ids => ids.map(id => byId[id]).filter(Boolean).slice(0, 10).map((c, i) => cookieCard(c, i, a));
+    const a = acct(), mineList = owned(), cards = ids => ids.map(id => byId[id]).filter(Boolean).slice(0, 10).map((c, i) => BB.seat(seatOf(c, a), i));
     const last = byId[REC.list()[0]], st = store.get(TKEY, {}), mode = MODES.find(m => m.id === st.mode);
     return BB.dash({ game: 'ovensmash', eyebrow: `CookieRun: OvenSmash · Patch ${esc(M.patch.version)}`,
       actions: [['#os-team', 'Build a team', 'users', true], ['#os-cookies', 'Browse Cookies', 'grid']],
@@ -110,70 +162,78 @@
       actions: `<a class="btn primary" href="#os-cookie-${latest.id}"><span>How to play</span><span>${esc(latest.short)}</span></a><a class="btn" href="#os-cookies">All Cookies</a>`,
       patchHref: '#os-patches', patchTag: `Patch ${M.patch.version}`,
       patchText: patched.length ? `<b>${patched.length}</b> <span>Cookies changed</span> <span class="mute">· ${patched.slice(0, 4).map(x => esc(x.short)).join(', ')}${patched.length > 4 ? '…' : ''}</span>` : '<span>Every balance change since launch</span>' });
-    if (show) return show + (ret ? `${dash()}<details class="more sec"><summary>New to CrumbLog? Quick guide</summary>${stepsHtml}</details>` : `<section class="sec"><header><h2>New here? Start with these</h2><p>A simple guide to every Cookie in OvenSmash: how to build them, which game modes they're best at, and who to team them with.</p></header>${stepsHtml}</section>`) + rest();
-    return ret ? `${dash()}<details class="more sec"><summary>New to CrumbLog? Quick guide</summary>${stepsHtml}</details>` + rest() : `
-    <section class="hero">
-      <div class="in">
-        <div class="row"><span class="tag">CookieRun: OvenSmash</span><span class="tag">Patch ${esc(M.patch.version)}</span></div>
-        <h1>Find your Cookie. Build your team.</h1>
-        <p>A simple guide to every Cookie in OvenSmash: how to build them, which game modes they're best at, and who to team them with.</p>
-        <div class="row"><a class="btn primary" href="#os-cookies">Browse Cookies</a><a class="btn" href="#os-team">Build a team</a></div>
-      </div>
-      <a class="stage" href="#os-cookie-${latest.id}" aria-label="${esc(latest.name)}">${trio([latest, newest[1], newest[2]])}<span class="cap tag new">New: ${esc(latest.short)}</span></a>
-    </section>
-
-    <section class="sec"><header><h2>New here? Start with these</h2></header>${stepsHtml}</section>` + rest();
+    return show + (ret ? dash() : `<section class="band"><header class="band-h"><h2>New here? Start with these</h2></header>${stepsHtml}</section>`) + rest();
     function rest() { return `
+    <section class="band"><header class="band-h"><h2>What are you playing?</h2><p>Pick a mode to see who wins it and why.</p></header><div class="explore" id="mx">
+      <nav class="ex-list" aria-label="Game modes">${MODES.map((m, i) => `<button data-x="${m.id}" aria-pressed="${!i}">${esc(m.name)}</button>`).join('')}</nav><div id="mxo"></div></div></section>
 
-    <section class="sec"><header><h2>Latest balance changes</h2><p>${patched.length} Cookies changed in ${esc(M.patch.version)} · ▲ stronger ▼ weaker ● changed</p></header>
-      <div class="grid g2">${patched.map(c => { const e = c.changelog.find(x => x.version === M.patch.version); return `<div class="card stack">${ck(c, `${esc(ROLE[c.role]?.label)} · ${cap(c.rarity)}`)}<ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px">${e.changes.map(ch => `<li>${dirTag(ch)} ${rich(ch)}</li>`).join('')}</ul></div>`; }).join('') || '<p class="empty">No balance changes recorded for this patch yet.</p>'}</div>
-      ${links([['#os-patches', 'Every patch since launch']])}
-    </section>
+    <section class="band"><header class="band-h"><h2>Newest Cookies</h2><a class="link" href="#os-cookies">All Cookies</a></header><div id="hnew"></div></section>
 
-    ${mineList.length ? `<section class="sec">${collectionSummary(mineList)}</section>` : ''}
-    <section class="sec"><div class="card row" style="justify-content:space-between;gap:16px"><div class="stack" style="gap:4px"><h3>Also on CrumbLog: Tower of Adventures</h3><p class="small mute">Every Tower of Adventures Cookie with skills, signature artifacts, gear by element and a party builder. Your account keeps both games.</p></div><a class="btn sm" href="#toa">Open Tower of Adventures</a></div></section>`; }
-  }, { title: 'OvenSmash' });
+    <section class="band"><header class="band-h"><h2>Latest balance changes</h2><a class="link" href="#os-patches">Every patch since launch</a></header>
+      <div class="ledger">${patched.map(c => { const e = c.changelog.find(x => x.version === M.patch.version); return `<a class="led" href="#os-cookie-${c.id}" data-peek="${c.id}"><span class="seat-art">${BB.figure(artOf(c), '')}</span><div><h3>${esc(c.name)}</h3><ul class="chg">${e.changes.map(ch => `<li>${dirTag(ch)} <span>${rich(ch)}</span></li>`).join('')}</ul></div></a>`; }).join('') || '<p class="empty">No balance changes recorded for this patch yet.</p>'}</div></section>
+    ${mineList.length ? `<section class="band">${collectionSummary(mineList)}</section>` : ''}
+    <a class="lift" href="#toa"><div class="pat" aria-hidden="true"></div><span>Also on CrumbLog</span><b>Tower of Adventures</b>${icon('arrow')}</a>`; }
+  }, { title: 'OvenSmash', after() {
+    const strip = () => BB.lineup(BB.$('#hnew'), { groups: [{ items: newest.slice(0, 9).map(c => seatOf(c)) }], min: 150, fill: true });
+    strip(); BB.onSeat(BB.$('#hnew'), (id, s) => openCookie(id, s));
+    const draw = v => {
+      const m = MODES.find(x => x.id === v), n = m.size4 ? 4 : 3, top = COOKIES.map(c => ({ c, s: E.modeFit(c.id, v) })).sort((a, b) => b.s - a.s).slice(0, n);
+      BB.press('#mx .ex-list', v); BB.$$('#mx .ex-list button').forEach(b => b.setAttribute('aria-pressed', b.dataset.x === v));
+      BB.$('#mxo').innerHTML = BB.arena({ big: m.size, slots: top.map(({ c, s }) => ({ id: c.id, href: `#os-cookie-${c.id}`, name: c.short, sub: `${esc(ROLE[c.role]?.label)} · ${s}`, cut: artOf(c) })),
+        note: `<p><b>${esc(m.kind)}.</b> ${esc(m.rules)}</p><p>${esc(m.tips[0])}</p><a class="btn" href="#os-team" data-mode="${m.id}">Build a team</a>` });
+    };
+    BB.$('#mx .ex-list').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) { draw(b.dataset.x); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } });
+    BB.onSeat(BB.$('#mxo'), (id, s) => openCookie(id, s));
+    draw(MODES[0].id); bindPeek();
+  } });
+
+  /* any element with data-peek="<Cookie id>" opens the pop-up */
+  const bindPeek = () => BB.$$('#main [data-peek]').forEach(x => x.addEventListener('click', e => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); openCookie(x.dataset.peek, x); }));
 
   function collectionSummary(list, here) {
-    const a = acct();
-    const avg = list.reduce((s, c) => s + (a[c.id].level || 1), 0) / list.length;
-    const crowns = list.reduce((s, c) => s + (+a[c.id].crowns || 0), 0);
-    return `<header style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px"><h2>Your Cookies</h2>${here ? '' : '<a class="link small" href="#os-collection">Open My Cookies →</a>'}</header>
-    <div class="tiles"><div class="tile"><b>${list.length}/${COOKIES.length}</b><span>Cookies owned</span></div><div class="tile"><b>${avg.toFixed(1)}</b><span>Average level</span></div><div class="tile"><b>${fmt(crowns)}</b><span>Oven Crowns</span></div><a class="tile" href="#os-outfits"><b>${Object.keys(outfitsOwned()).length}/${OUTFITS.length}</b><span>Outfits owned →</span></a></div>`;
+    const a = acct(), n = list.length, avg = list.reduce((s, c) => s + (a[c.id].level || 1), 0) / Math.max(1, n), crowns = list.reduce((s, c) => s + (+a[c.id].crowns || 0), 0);
+    return `${here ? '' : '<header class="band-h"><h2>Your Cookies</h2><a class="link" href="#os-collection">My Cookies</a></header>'}
+    <div class="tally"><div class="tally-big"><b class="num">${n}</b><span>/ ${COOKIES.length}</span><small>Cookies owned</small><i><u style="width:${n / COOKIES.length * 100}%"></u></i></div>
+      <div><b class="num">${n ? avg.toFixed(1) : '–'}</b><small>Average level</small></div><div><b class="num">${fmt(crowns)}</b><small>Oven Crowns</small></div><a href="#os-outfits"><b class="num">${Object.keys(outfitsOwned()).length}</b><small>Outfits owned</small></a></div>`;
   }
 
-  /* =========================================================== cookies, grouped by rarity */
+  /* =========================================================== cookies: the counter */
+  const GROUPS = [['rarity', 'Rarity'], ['role', 'Role'], ['new', 'Newest']];
+  const endcap = (list, by) => {   // what the end of each shelf tells you
+    if (list.length === 1) return `<div class="ec-b">${bestOf[list[0].id].slice(0, 3).map(x => `<span><em>${esc(x.m.name)}</em><i><u style="width:${x.s}%"></u></i><b class="num">${x.s}</b></span>`).join('')}</div>`;
+    const key = by === 'role' ? 'rarity' : 'role', n = {}; list.forEach(c => { n[c[key]] = (n[c[key]] || 0) + 1; });
+    const top = Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 4), mx = top[0]?.[1] || 1;
+    return `<b class="ec-n num">${list.length}</b><div class="ec-b">${top.map(([k, v]) => `<span><em>${esc(key === 'role' ? ROLE[k]?.label : cap(k))}</em><i><u style="width:${v / mx * 100}%"></u></i><b class="num">${v}</b></span>`).join('')}</div>`;
+  };
   route(/^os-cookies$/, () => {
     const anyOwned = owned().length > 0, anyFav = FAV.list().length > 0;
-    return head('Cookies', `All ${COOKIES.length} Cookies, grouped by their in-game rarity. Tap a Cookie to see how to build it and what it's good at.`) + `
-    <div class="toolbar">
-      <input id="ck-q" class="input" type="search" placeholder="Search by name or skill" aria-label="Search Cookies">
-      ${anyOwned || anyFav ? `<div class="seg" id="ck-own"><button data-v="all">All</button>${anyFav ? `<button data-v="fav">${icon('star')} Favourites</button>` : ''}${anyOwned ? '<button data-v="owned">Mine</button><button data-v="missing">Not yet</button>' : ''}</div>` : ''}
-    </div>
-    <div class="toolbar"><div class="chips" id="ck-role"><button class="chip" data-v="">All roles</button>${Object.entries(ROLE).map(([k, r]) => `<button class="chip" data-v="${k}" title="${esc(r.blurb)}">${esc(r.label)}</button>`).join('')}</div></div>
-    <p class="hint rolehint" id="ck-hint"></p>
-    <div id="ck-groups"></div>
-    ${links([['#os-builds', 'Every build on one page'], ['#os-compare', 'Compare Cookies side by side'], ['#os-systems', 'How Power Biscuits work']])}`;
+    return BB.masthead('Cookies', 'Tap a Cookie for its stats, build and best teammates.', { count: COOKIES.length, side: `
+      <label class="find">${icon('search')}<input id="ck-q" type="search" placeholder="Search by name or skill" aria-label="Search Cookies"></label>` }) + `
+    <div class="rail"><div class="rail-in">${BB.segHtml('ck-by', GROUPS, 'rarity')}
+      <div class="chips" id="ck-role"><button class="chip" data-v="">All roles</button>${Object.entries(ROLE).map(([k, r]) => `<button class="chip" data-v="${k}">${esc(r.label)} <sup class="num">${COOKIES.filter(c => c.role === k).length}</sup></button>`).join('')}</div>
+      ${anyOwned || anyFav ? BB.segHtml('ck-own', [['all', 'All'], ...(anyFav ? [['fav', 'Favourites']] : []), ...(anyOwned ? [['owned', 'Mine'], ['missing', 'Not yet']] : [])], 'all') : ''}</div></div>
+    <div id="ck-groups" class="lineup"></div>
+    ${links([['#os-builds', 'Every build on one page'], ['#os-compare', 'Compare Cookies'], ['#os-systems', 'How Power Biscuits work']])}`;
   }, {
     title: 'Cookies', after() {
-      const f = Object.assign({ q: '', role: '', own: 'all' }, ui('cfilters', {}));
+      const f = Object.assign({ q: '', role: '', own: 'all', by: 'rarity' }, ui('cfilters', {}));
       if (!BB.$(`#ck-own [data-v="${f.own}"]`)) f.own = 'all';
-      const press = (sel, v) => BB.$$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
-      BB.$('#ck-q').value = f.q; press('#ck-role', f.role); press('#ck-own', f.own);
+      BB.$('#ck-q').value = f.q;
+      let order = [];
       const draw = () => {
-        setUi('cfilters', f);
+        setUi('cfilters', f); BB.press('#ck-role', f.role); BB.press('#ck-own', f.own); BB.press('#ck-by', f.by);
         const a = acct(), q = f.q.trim().toLowerCase();
-        BB.$('#ck-hint').textContent = f.role ? `${ROLE[f.role].label}: ${ROLE[f.role].blurb}` : 'Tip: pick a role to see only Tanks, Mages, Supports and so on.';
-        const list = COOKIES.filter(c => (!f.role || c.role === f.role) && (f.own === 'all' || (f.own === 'fav' ? FAV.has(c.id) : (f.own === 'owned') === !!a[c.id]?.owned))
-          && (!q || (c.name + ' ' + Object.values(c.skills).flatMap(s => s.variants.map(v => v.name)).join(' ')).toLowerCase().includes(q)))
-          .sort((x, y) => (y.released || '').localeCompare(x.released || '') || x.name.localeCompare(y.name));
-        let i = 0;
-        BB.$('#ck-groups').innerHTML = RAR.map(r => { const g = list.filter(c => c.rarity === r); return g.length ? `<section class="rgroup"><h2>${rarityImg(r)}<span>${g.length} Cookie${g.length > 1 ? 's' : ''}</span></h2><div class="cgrid">${g.map(c => cookieCard(c, i++, a, false)).join('')}</div></section>` : ''; }).join('')
-          || '<p class="empty">No Cookies match. Try another search or role.</p>';
+        const list = newest.filter(c => (!f.role || c.role === f.role) && (f.own === 'all' || (f.own === 'fav' ? FAV.has(c.id) : (f.own === 'owned') === !!a[c.id]?.owned))
+          && (!q || (c.name + ' ' + Object.values(c.skills).flatMap(s => s.variants.map(v => v.name)).join(' ')).toLowerCase().includes(q)));
+        const pack = (title, g, note) => ({ title, note, items: g.map(c => seatOf(c, a, f.by === 'role')), ids: g.map(c => c.id), end: endcap(g, f.by) });
+        const groups = f.by === 'role' ? Object.entries(ROLE).map(([k, r]) => pack(`<span>${esc(r.label)}</span>`, list.filter(c => c.role === k), esc(r.blurb)))
+          : f.by === 'new' ? [pack('<span>Newest first</span>', list)] : RAR.map(r => pack(rarityImg(r), list.filter(c => c.rarity === r), f.role ? esc(ROLE[f.role].blurb) : ''));
+        order = groups.flatMap(g => g.ids);
+        BB.lineup(BB.$('#ck-groups'), { groups, minCols: innerWidth < 330 ? 2 : 3 });
       };
       BB.$('#ck-q').addEventListener('input', e => { f.q = e.target.value; draw(); });
-      BB.$('#ck-role').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; f.role = b.dataset.v; press('#ck-role', f.role); draw(); });
-      BB.$('#ck-own')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; f.own = b.dataset.v; press('#ck-own', f.own); draw(); });
+      for (const [sel, k] of [['#ck-role', 'role'], ['#ck-own', 'own'], ['#ck-by', 'by']]) BB.$(sel)?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; f[k] = k === 'role' && f.role === b.dataset.v ? '' : b.dataset.v; draw(); });
+      BB.onSeat(BB.$('#ck-groups'), (id, s) => openCookie(id, s, order));
       draw();
     },
   });
@@ -181,108 +241,53 @@
   /* =========================================================== cookie page */
   route(/^os-cookie-([a-z0-9-]+)$/, ([, id]) => {
     const c = byId[id]; if (!c) return null;
-    const b = E.build(id), t = E.traits[id], m = mine(id);
-    const best = E.bestModes(id, 4);
-    const partners = COOKIES.filter(x => x.id !== id).map(x => ({ x, s: E.teamScore([id, x.id], best[0].m.id) })).sort((p, q) => q.s - p.s).slice(0, 4);
-    const lv = m.owned ? (m.level || 1) : 1;
-    return `<div class="cd ${BB.artShape(c.img.cut?.art) === 'wide' ? 'wide' : ''}">
-      <div class="portrait" id="pt">
-        <div class="vframe" id="ptf"></div>
-        <div class="seg" id="ptk"><button data-k="art" aria-pressed="true">Illustration</button>${c.img.cut?.stand ? '<button data-k="stand" aria-pressed="false">In game</button>' : ''}</div>
-        ${c.costumes.some(o => o.cut?.art || o.cut?.img) ? `<div class="stack" style="gap:6px"><span class="small mute">Outfits · tap to try one on</span><div class="ostrip" id="pto"><button data-o="" aria-pressed="true" title="Default">${thumb(c.img.cut?.stand || c.img.cut?.art, c.short)}</button>${c.costumes.filter(o => o.cut?.art || o.cut?.img).map(o => `<button data-o="${esc(o.id)}" aria-pressed="false" title="${esc(o.name)}">${thumb(o.cut?.art || o.cut?.img, o.name)}</button>`).join('')}</div><p class="small" id="pton" hidden></p></div>` : ''}
-      </div>
-      <div class="stack" style="gap:34px">
-        <div class="stack">
-          <nav class="crumbs">${crumbs('<a href="#os-cookies">Cookies</a>', esc(c.short))}</nav>
+    const b = E.build(id), m = mine(id), best = bestOf[id], partners = partnersOf(id), withArt = c.costumes.filter(o => o.cut?.art || o.cut?.img);
+    const tabs = [['build', 'Build'], ['skills', 'Skills'], ['fit', 'Best game modes'], ['yours', 'My Cookies'], ...(withArt.length ? [['outfits', 'Outfits']] : []), ['more', 'Details']];
+    return `<section class="marquee"><div class="pat" aria-hidden="true"></div><div class="spot" aria-hidden="true"></div>${BB.backname(c.short, 'mq-word')}
+        <div class="mq-in"><div class="mq-txt"><nav class="crumbs">${crumbs('<a href="#os-cookies">Cookies</a>', esc(c.short))}</nav>
+          <div class="row mq-tags">${rarityImg(c.rarity)}<span>${esc(ROLE[c.role]?.label)}</span>${isNew(c) ? '<span class="tag new">New</span>' : ''}${changedLatest(c) ? `<span class="tag">Changed in ${esc(M.patch.version)}</span>` : ''}</div>
           <div class="titlerow"><h1>${esc(c.name)}</h1>${favBtn(id)}</div>
-          <div class="row">${rarity(c.rarity)}${role(c.role)}${isNew(c) ? '<span class="tag new">New</span>' : ''}${changedLatest(c) ? `<span class="tag">Changed in ${esc(M.patch.version)}</span>` : ''}</div>
-          ${c.quote ? `<p class="quote">“${esc(c.quote)}”</p>` : ''}
-          <div class="glance">
-            <div><span>Role</span><b>${esc(ROLE[c.role]?.label)}</b><p>${esc(ROLE[c.role]?.blurb || '')}</p></div>
-            <div><span>Best at</span><b><a href="#os-team" data-mode="${best[0].m.id}">${esc(best[0].m.name)}</a></b><p>Scores ${best[0].s} out of 100 there</p></div>
-            <div><span>Build</span><b>${esc(b?.sp || 'TBA')} + ${esc(b?.ul || 'TBA')}</b><p>${b ? b.p.map(x => esc(E.passive(x)?.name)).join(' and ') : 'No build yet'}</p></div>
-            <div><span>Team up with</span><b><a href="#os-cookie-${partners[0].x.id}">${esc(partners[0].x.name)}</a></b><p>or ${partners.slice(1, 3).map(p => esc(p.x.short)).join(', ')}</p></div>
-          </div>
-          ${c.story ? `<p class="story">${rich(c.story)}</p>` : ''}
-        </div>
+          ${c.quote ? `<p class="quote">“${esc(c.quote)}”</p>` : ''}${c.story ? `<p class="story">${rich(c.story)}</p>` : ''}</div>
+        <div class="mq-fig" id="ptf"></div></div>
+        <div class="mq-dock"><div class="seg" id="ptk"><button data-k="art" aria-pressed="true">Illustration</button>${c.img.cut?.stand ? '<button data-k="stand" aria-pressed="false">In game</button>' : ''}</div><span id="pton" class="th-cap" data-noi18n></span></div></section>
+      <nav class="jump" aria-label="On this page">${tabs.map(([k, l]) => `<button data-to="${k}">${esc(l)}</button>`).join('')}</nav>
 
-        <section class="stack"><div class="row" style="justify-content:space-between"><h2>How to build ${esc(c.short)}</h2>${b ? srcTag(b.src) : ''}</div>
-          <p class="hint">In the game, pick one Special and one Ultimate version, then two passive Power Biscuits (they unlock at Lv 8 and Lv 10). <a class="link" href="#os-systems">What are Power Biscuits?</a></p>
-          ${b ? `<div class="loadout">
-            <div class="slot"><span>Special</span><b>${esc(b.sp || 'TBA')}</b>${b.spAlt ? `<span>or ${esc(b.spAlt)}</span>` : ''}</div>
-            <div class="slot"><span>Ultimate</span><b>${esc(b.ul || 'TBA')}</b>${b.ulAlt ? `<span>or ${esc(b.ulAlt)}</span>` : ''}</div>
-            <div class="slot"><span>Passive · Lv 8</span><b>${esc(E.passive(b.p[0])?.name)}</b></div>
-            <div class="slot"><span>Passive · Lv 10</span><b>${esc(E.passive(b.p[1])?.name)}</b></div>
-          </div>
-          <p>${esc(b.note)}</p>${b.alt ? `<p class="small mute">Also good: ${b.alt.map(x => esc(E.passive(x)?.name)).join(', ')}.</p>` : ''}` : '<p class="mute">No build yet.</p>'}
-        </section>
+      <section class="psec" id="s-build"><header><h2>Build</h2>${b ? srcTag(b.src) : ''}<a class="link small" href="#os-systems">What are Power Biscuits?</a></header>
+        <div>${b ? `<p class="lead">${esc(b.note)}</p><ol class="recipe">
+          <li><span>Special</span><b>${esc(b.sp || 'TBA')}</b>${b.spAlt ? `<small>or ${esc(b.spAlt)}</small>` : ''}</li><li><span>Ultimate</span><b>${esc(b.ul || 'TBA')}</b>${b.ulAlt ? `<small>or ${esc(b.ulAlt)}</small>` : ''}</li>
+          ${b.p.map((p, i) => `<li><span>Passive · Lv ${i ? 10 : 8}</span><b>${esc(E.passive(p)?.name)}</b><small>${esc(E.passive(p)?.effect || '')}</small></li>`).join('')}</ol>
+          ${b.alt ? `<p class="small mute">Also good: ${b.alt.map(x => esc(E.passive(x)?.name)).join(', ')}.</p>` : ''}` : '<p class="mute">No build yet.</p>'}</div></section>
 
-        <section class="stack"><h2>Skills</h2>${['basic', 'special', 'ultimate'].map(k => skillBlock(c, k, b)).join('')}
-          ${!c.skills.special ? '<p class="note">The wiki has not documented this Cookie\'s Special and Ultimate yet. They will appear after the next data refresh.</p>' : ''}</section>
+      <section class="psec" id="s-skills"><header><h2>Skills</h2></header><div class="stack">${['basic', 'special', 'ultimate'].map(k => skillBlock(c, k, b)).join('')}
+        ${!c.skills.special ? '<p class="note">The wiki has not documented this Cookie\'s Special and Ultimate yet. They will appear after the next data refresh.</p>' : ''}</div></section>
 
-        <section class="stack"><h2>Where ${esc(c.short)} shines</h2>
-          <div class="grid g2">
-            <div class="card stack"><h3>Best game modes</h3><div class="bars">${best.map(x => fitBar(x.m.name, x.s, '#os-team', x.m.id)).join('')}</div><p class="small mute">Out of 100. Tap a mode to build a team for it.</p></div>
-            <div class="card stack"><h3>Good teammates</h3><div class="stack" style="gap:8px">${partners.map(p => ck(p.x, `Works well together in ${esc(best[0].m.name)}`, 'sm')).join('')}</div></div>
-          </div>
-          <div class="card stack"><h3>Strengths</h3>${bars(t)}<p class="small mute">Scored 0 to 5 from the skill text and base stats, compared with every other Cookie. <a class="link" href="#about">How this works</a></p></div>
-        </section>
+      <section class="psec" id="s-fit"><header><h2>Where ${esc(c.short)} shines</h2><p>Out of 100. Tap a mode to build a team for it.</p></header>
+        <div class="fit3"><div><h3>Strengths</h3>${radarOf(id)}<p class="key"><i></i><span>${esc(c.short)}</span><i class="avg"></i><span>Average Cookie</span></p></div>
+          <div><h3>Best game modes</h3><div class="bigbars">${best.map(x => `<a href="#os-team" data-mode="${x.m.id}"><span>${esc(x.m.name)}</span><b class="num">${x.s}</b><i><u style="width:${x.s}%"></u></i></a>`).join('')}</div></div>
+          <div><h3>Good teammates</h3>${BB.crew(partners.map(p => ({ id: p.x.id, href: `#os-cookie-${p.x.id}`, name: p.x.short, sub: esc(ROLE[p.x.role]?.label), cut: artOf(p.x) })), 'data-peek')}</div></div></section>
 
-        <section class="card stack" id="mine">
-          <div class="row" style="justify-content:space-between"><h3>Your ${esc(c.short)}</h3><label class="row small"><input type="checkbox" id="m-own" ${m.owned ? 'checked' : ''}> I have this Cookie</label></div>
-          <div class="grid g2" style="gap:12px">
-            <label class="field">Level <span class="row"><input type="range" id="m-lv" min="1" max="${M.maxLevel}" value="${lv}" style="flex:1"><b id="m-lvv" class="num" style="color:var(--ink);width:28px">${lv}</b></span></label>
-            <label class="field">Oven Crowns on this Cookie<input class="input" id="m-cr" type="number" min="0" inputmode="numeric" value="${esc(m.crowns || '')}" placeholder="0"></label>
-          </div>
-          <div class="tiles" id="m-stats"></div>
-          <p class="small mute" id="m-chips"></p>
-        </section>
+      <section class="psec" id="s-yours"><header><h2>Your ${esc(c.short)}</h2></header><div id="mine">${mineForm(c, m)}</div></section>
 
-        ${c.costumes.length ? `<section class="stack"><div class="row" style="justify-content:space-between"><h2>Outfits <span class="mute" style="font-size:16px">${c.costumes.length}</span></h2><a class="link small" href="#os-outfits" data-ocookie="${c.id}">See all in Outfits</a></div><div class="costumes">${c.costumes.map(x => `<figure><a href="#os-outfits" data-ofocus="${esc(x.id)}">${BB.kart(x.cut?.art || x.cut?.img, x.name, { fallback: NOART(c) })}</a><figcaption><b>${esc(x.name)}</b><span>${x.rarity ? rarityImg(x.rarity) : ''}</span></figcaption></figure>`).join('')}</div></section>` : ''}
+      ${withArt.length ? `<section class="psec" id="s-outfits"><header><h2>Outfits</h2><a class="link small" href="#os-outfits" data-ocookie="${c.id}">See all in Outfits</a></header><div id="cof"></div></section>` : ''}
 
-        ${c.changelog.length ? `<details class="more"><summary>Balance history <span class="mute small">${c.changelog.length} patch${c.changelog.length > 1 ? 'es' : ''}</span></summary><div class="timeline">${c.changelog.map(e => `<div class="ev"><b>${esc(e.version)}</b> <span class="mute small">${esc(e.date)}</span><ul>${e.changes.map(ch => `<li>${dirTag(ch)} ${rich(ch)}</li>`).join('')}</ul></div>`).join('')}</div></details>` : ''}
-        ${c.trivia.length || c.released ? `<details class="more"><summary>Trivia and details</summary><div class="stack"><dl class="kv small"><dt>Released</dt><dd>${BB.date(c.released)}</dd>${c.ko && c.ko !== 'TBA' ? `<dt>Korean</dt><dd>${esc(c.ko)}</dd>` : ''}${c.va.en ? `<dt>English VA</dt><dd>${esc(c.va.en)}</dd>` : ''}${c.va.ko ? `<dt>Korean VA</dt><dd>${esc(c.va.ko)}</dd>` : ''}</dl>${c.trivia.length ? `<ul class="prose">${c.trivia.map(x => `<li>${rich(x)}</li>`).join('')}</ul>` : ''}</div></details>` : ''}
+      <section class="psec" id="s-more"><header><h2>Details</h2></header><div class="stack">
+        <dl class="factgrid"><div><dt>Released</dt><dd>${BB.date(c.released)}</dd></div>${c.ko && c.ko !== 'TBA' ? `<div><dt>Korean</dt><dd>${esc(c.ko)}</dd></div>` : ''}${c.va.en ? `<div><dt>English VA</dt><dd>${esc(c.va.en)}</dd></div>` : ''}${c.va.ko ? `<div><dt>Korean VA</dt><dd>${esc(c.va.ko)}</dd></div>` : ''}</dl>
+        ${c.changelog.length ? `<details class="more" open><summary>Balance history</summary><div class="timeline">${c.changelog.map(e => `<div class="ev"><b>${esc(e.version)}</b> <span class="mute small">${esc(e.date)}</span><ul class="chg">${e.changes.map(ch => `<li>${dirTag(ch)} <span>${rich(ch)}</span></li>`).join('')}</ul></div>`).join('')}</div></details>` : ''}
+        ${c.trivia.length ? `<details class="more"><summary>Trivia and details</summary><ul class="prose">${c.trivia.map(x => `<li>${rich(x)}</li>`).join('')}</ul></details>` : ''}
         ${links([['#os-compare', `Compare ${c.short} with other Cookies`, `data-cmp="${c.id}"`], ['#os-builds', 'Every build on one page']])}
-        <p class="small mute">${madeBy(c.img.by)}. Stats and skills: <a class="link" href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.name)} on the Cookie Run Wiki</a>, scaled by level with the wiki formula.</p>
-      </div></div>`;
+        <p class="small mute">${madeBy(c.img.by)}. Stats and skills: <a class="link" href="${esc(c.wiki)}" target="_blank" rel="noopener">${esc(c.name)} on the Cookie Run Wiki</a>, scaled by level with the wiki formula.</p></div></section>`;
   }, {
     title: ([, id]) => byId[id]?.name, after([, id]) {
-      REC.push(id); bindFav(id);
-      const c = byId[id], b = E.build(id);
-      const pv = { k: 'art', o: '' };
-      const paint = (animate) => {
-        const o = pv.o && outfitById[pv.o];
-        const cut = o ? (pv.k === 'art' ? o.cut?.art || o.cut?.img : o.cut?.img || o.cut?.art) : (pv.k === 'art' ? c.img.cut?.art : c.img.cut?.stand);
-        const f = BB.$('#ptf'); if (!f) return;
-        const wide = f.closest('.cd').classList.contains('wide'), hw = f.clientHeight / f.clientWidth || 1.25;
-        const banner = wide && f.clientWidth > 640;
-        f.innerHTML = cut ? BB.kart(cut, o ? o.name : c.name, { cls: 'big', min: .78, max: 1.7, eager: true, behind: `<span class="kname" aria-hidden="true">${esc(c.short)}</span>` }) : `<div class="kart none">${NOART(c)}</div>`;
-        if (animate !== false) replay(f);
-        const on = BB.$('#pton');
-        if (on) { on.hidden = !o; if (o) on.innerHTML = `<b>${esc(o.name)}</b> ${o.rarity ? rarityImg(o.rarity) : ''}${o.series ? ' · ' + esc(o.series) : ''} · <a class="link" href="#os-outfits" data-ofocus="${esc(o.id)}">Details</a>`; }
-      };
-      paint(); repaint = () => paint(false);
-      BB.$('#ptk').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pv.k = b.dataset.k; BB.$$('#ptk button').forEach(x => x.setAttribute('aria-pressed', x === b)); paint(); });
-      BB.$('#pto')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pv.o = b.dataset.o; BB.$$('#pto button').forEach(x => x.setAttribute('aria-pressed', x === b)); paint(); });
+      REC.push(id); bindFav(id); bindPeek(); BB.bindJump();
+      const c = byId[id];
+      BB.bindMarquee(k => ({ cut: k === 'art' ? artOf(c) : c.img.cut?.stand, name: c.name }));
+      if (BB.$('#cof')) { const ids = c.costumes.map(o => o.id); BB.lineup(BB.$('#cof'), { groups: [{ items: c.costumes.map(o => outfitSeat(outfitById[o.id])), end: `<b class="ec-n num">${c.costumes.length}</b><small>Outfits</small>` }], min: 150, minCols: 2 }); bindOutfits(BB.$('#cof'), () => ids); }
+      bindMine(c, BB.$('#mine'));
       BB.$$('.vtabs').forEach(v => v.addEventListener('click', e => {
         const btn = e.target.closest('button'); if (!btn) return;
         const box = v.closest('.skill'); box.querySelectorAll('.vtabs button').forEach(x => x.setAttribute('aria-pressed', x === btn));
         box.querySelectorAll('.vbody').forEach((x, i) => x.hidden = String(i) !== btn.dataset.i);
       }));
-      const lv = BB.$('#m-lv'), own = BB.$('#m-own'), cr = BB.$('#m-cr');
-      const stats = () => {
-        const L = +lv.value; BB.$('#m-lvv').textContent = L;
-        const s = E.statsAt(c, L, b?.p || []), s12 = E.statsAt(c, M.maxLevel, b?.p || []);
-        BB.$('#m-stats').innerHTML = `<div class="tile"><b class="num">${fmt(s.hp)}</b><span>HP at Lv ${L}${L >= 8 && b?.p.includes('hp-boost') ? ' (with HP Boost)' : ''}</span></div><div class="tile"><b class="num">${fmt(s.atk)}</b><span>ATK at Lv ${L}</span></div><div class="tile"><b class="num">${fmt(s12.hp)}</b><span>HP at max level</span></div>`;
-        const next = E.chipsTo(c.rarity, L, L + 1), toMax = E.chipsTo(c.rarity, L, 11);
-        const un = M.unlocks.filter(u => u.lv > L)[0];
-        BB.$('#m-chips').innerHTML = (L < M.maxLevel ? `Next level costs <b>${next == null ? 'an unknown number of' : fmt(next)} Soulchips</b>${toMax ? ` (${fmt(toMax)} to reach Lv 11)` : ''}. ` : 'Max level. ') + (un ? `At Lv ${un.lv}: ${esc(un.what)}.` : '');
-      };
-      const save = () => setMine(id, { owned: own.checked, level: +lv.value, crowns: +cr.value || 0 });
-      lv.addEventListener('input', stats); lv.addEventListener('change', () => { if (!own.checked) own.checked = true; save(); BB.toast('Saved to My Cookies'); });
-      own.addEventListener('change', () => { save(); BB.toast(own.checked ? 'Added to My Cookies' : 'Removed from My Cookies'); });
-      cr.addEventListener('change', save);
-      stats();
     },
   });
 
@@ -320,60 +325,52 @@
     },
   });
 
-  /* =========================================================== teams */
-  route(/^os-team$/, () => head('Teams', 'Three steps: choose a game mode, pick your Cookies, and see how well they work together.') + `
-    <section class="stack"><h2 class="stepline"><span class="n">1</span>Choose a game mode</h2>
-      <div class="toolbar" style="margin:0"><div class="chips" id="tmode">${MODES.map(m => `<button class="chip" data-v="${m.id}">${esc(m.name)}</button>`).join('')}</div></div>
-      <p class="hint" id="tmodeinfo"></p></section>
-    <div class="grid" id="tlay" style="gap:24px;margin-top:34px">
-      <section class="stack"><h2 class="stepline"><span class="n">2</span><span>Pick up to <span id="tn">3</span> Cookies</span></h2>
-        <div class="row"><button class="btn primary sm" id="tauto">${icon('wand')} Pick the best team for me</button><label class="row small"><input type="checkbox" id="town"> Only Cookies I have</label><button class="btn sm" id="tclear">Clear</button></div>
-        <div class="slots" id="tslots"></div>
-        <div class="card stack"><input id="tq" class="input" type="search" placeholder="Search Cookies" aria-label="Search Cookies"><div class="picker" id="tpick"></div></div></section>
-      <section class="stack"><h2 class="stepline"><span class="n">3</span>See how good it is</h2>
-        <div class="card stack" id="tscore"></div>
-        <details class="more"><summary>Ready-made teams</summary><div class="stack" id="tcomps" style="gap:10px"></div></details></section>
-    </div>`, {
+  /* =========================================================== teams: the arena */
+  route(/^os-team$/, () => BB.masthead('Teams', 'Choose a mode, fill the stage, read the score.') + `
+    <div class="rail"><div class="rail-in"><div class="chips" id="tmode">${MODES.map(m => `<button class="chip" data-v="${m.id}">${esc(m.name)}</button>`).join('')}</div></div></div>
+    <div id="tstage"></div>
+    <div class="tbar"><button class="btn primary" id="tauto">${icon('wand')} Pick the best team for me</button><label class="switch"><input type="checkbox" id="town"><i></i><span>Only Cookies I have</span></label><span class="grow"></span><button class="btn" id="tcopy">${icon('copy')} Copy this team</button><button class="btn" id="tclear">Clear</button></div>
+    <div id="tscore" class="verdict"></div>
+    <section class="band"><header class="band-h"><h2>Choose your Cookies</h2><label class="find">${icon('search')}<input id="tq" type="search" placeholder="Search Cookies" aria-label="Search Cookies"></label></header><p class="hint" id="tsort"></p><div id="tpick" class="lineup"></div></section>
+    <section class="band"><header class="band-h"><h2>Ready-made teams</h2></header><div class="comps" id="tcomps"></div></section>`, {
     title: 'Teams', after() {
       const st = store.get(TKEY, { ids: [], mode: 'castle-crasher', own: false });
       if (!MODES.some(m => m.id === st.mode)) st.mode = MODES[0].id;
-      const size = () => MODES.find(m => m.id === st.mode)?.size4 ? 4 : 3;
-      const pool = () => st.own ? owned().map(c => c.id) : null;
-      const save = () => store.set(TKEY, st);
+      const M1 = () => MODES.find(m => m.id === st.mode), size = () => M1()?.size4 ? 4 : 3, pool = () => st.own ? owned().map(c => c.id) : null;
       BB.$('#town').checked = st.own;
       const draw = () => {
-        st.ids = st.ids.filter(i => byId[i]).slice(0, size()); save();
-        const n = size(), m = MODES.find(x => x.id === st.mode);
-        BB.$$('#tmode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === st.mode));
-        BB.$('#tslots').innerHTML = Array.from({ length: n }, (_, i) => { const c = byId[st.ids[i]]; return c ? `<div class="tslot full"><a href="#os-cookie-${c.id}"><div class="frame">${fig(c.img.cut?.art || c.img.cut?.stand, c.name, CARD)}</div><div class="lbl"><b>${esc(c.short)}</b><span class="small mute">${esc(ROLE[c.role]?.label)}</span></div><button class="iconbtn x" data-rm="${c.id}" aria-label="Remove ${esc(c.name)}">${icon('x')}</button></a></div>` : `<div class="tslot"><span class="mute small">Empty slot</span></div>`; }).join('');
-        const q = (BB.$('#tq').value || '').toLowerCase(), p = pool();
-        BB.$('#tpick').innerHTML = COOKIES.filter(c => !q || c.name.toLowerCase().includes(q)).map(c => { const dis = (p && !p.includes(c.id)) || (!st.ids.includes(c.id) && st.ids.length >= n); return `<button data-add="${c.id}" class="${st.ids.includes(c.id) ? 'sel' : ''}" ${dis ? 'disabled' : ''} title="${esc(c.name)}">${img(c.img.head, c.short)}${esc(c.short)}</button>`; }).join('');
-        BB.$('#tn').textContent = n;
-        BB.$('#tslots').style.setProperty('--slots', n);
-        BB.$('#tmodeinfo').innerHTML = `<b style="color:var(--ink)">${esc(m.name)} (${esc(m.size)}):</b> ${esc(m.rules)} <a class="link" href="#os-modes">Tips for every mode</a>`;
-        const s = E.teamScore(st.ids, st.mode), notes = E.teamNotes(st.ids, st.mode), tt = E.teamTraits(st.ids);
-        const sug = st.ids.length < n ? E.suggest(st.ids, st.mode, p).slice(0, 4) : [];
-        BB.$('#tscore').innerHTML = st.ids.length ? `<div class="row" style="justify-content:space-between;align-items:end"><div><span class="small mute">Team score for ${esc(m.name)}</span><div class="score num">${s}</div></div><span class="pill">${s >= 75 ? 'Excellent' : s >= 62 ? 'Strong' : s >= 50 ? 'Okay' : 'Needs work'}</span></div>
-          ${bars(tt, Object.entries(m.w).filter(([, w]) => w >= 2).map(([k]) => k))}
-          ${notes.good.map(g => `<p class="small">✓ ${esc(g)}</p>`).join('')}${notes.notes.map(g => `<p class="small">! ${esc(g)}</p>`).join('')}
-          <div class="row"><button class="btn sm" id="tcopy">${icon('copy')} Copy this team</button></div>
-          ${sug.length ? `<h3>Who to add next</h3><div class="stack" style="gap:8px">${sug.map(x => `<div class="row" style="justify-content:space-between">${ck(byId[x.id], `${esc(ROLE[byId[x.id].role]?.label)} · team score ${x.s}`, 'sm')}<button class="btn sm" data-add="${x.id}">${icon('plus')} Add</button></div>`).join('')}</div>` : ''}`
-          : `<h3>No Cookies yet</h3><p class="small mute">Add a Cookie in step 2, or tap “Pick the best team for me”${st.own ? ' to use only the Cookies you have' : ''}. The score and tips appear here.</p>`;
-        const comps = M.comps.map((cp, i) => ({ cp, i })).sort((a, b) => b.cp.modes.includes(st.mode) - a.cp.modes.includes(st.mode));
-        BB.$('#tcomps').innerHTML = comps.map(({ cp, i }) => `<div class="stack" style="gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px"><div class="row" style="justify-content:space-between"><b>${esc(cp.name)}</b><button class="btn sm" data-comp="${i}">Use this team</button></div><div class="row" style="gap:4px">${cp.ids.map(i2 => byId[i2] ? `<span title="${esc(byId[i2].name)}" style="width:30px;height:30px;border-radius:50%;overflow:hidden;display:block;background:var(--soft)">${img(byId[i2].img.head, byId[i2].short)}</span>` : '').join('')}<span class="small mute" style="margin-left:6px">${cp.modes.map(modeName).map(esc).join(', ')}</span></div><p class="small mute">${esc(cp.why)}</p></div>`).join('');
+        const n = size(), m = M1(), p = pool();
+        st.ids = st.ids.filter(i => byId[i]).slice(0, n); store.set(TKEY, st);
+        BB.press('#tmode', st.mode);
+        const s = st.ids.length ? E.teamScore(st.ids, st.mode) : '';
+        BB.$('#tstage').innerHTML = BB.arena({ cls: 'tall', big: s, pick: true, slots: Array.from({ length: n }, (_, i) => { const c = byId[st.ids[i]]; return c ? { id: c.id, href: `#os-cookie-${c.id}`, name: c.short, sub: esc(ROLE[c.role]?.label), cut: artOf(c), x: true } : null; }),
+          note: `<p><b>${esc(m.name)} · ${esc(m.size)}</b> ${esc(m.rules)} <a class="link" href="#os-modes">Tips for every mode</a></p>` });
+        const notes = E.teamNotes(st.ids, st.mode), tt = E.teamTraits(st.ids);
+        BB.$('#tcopy').disabled = BB.$('#tclear').disabled = !st.ids.length;
+        BB.$('#tscore').innerHTML = st.ids.length ? `<div class="v-score"><b class="num">${s}</b><span>${s >= 75 ? 'Excellent' : s >= 62 ? 'Strong' : s >= 50 ? 'Okay' : 'Needs work'}</span></div>
+          <div class="v-bars">${Object.entries(m.w).filter(([, w]) => w >= 2).sort((a, b) => b[1] - a[1]).map(([k]) => BB.meter(E.TRAIT_LABEL[k], tt[k].toFixed(1), tt[k] / 5 * 100)).join('')}</div>
+          <ul class="v-notes">${notes.good.map(g => `<li class="ok">${icon('check')}<span>${esc(g)}</span></li>`).join('')}${notes.notes.map(g => `<li>${icon('info')}<span>${esc(g)}</span></li>`).join('')}</ul>` : '';
+        const q = (BB.$('#tq').value || '').toLowerCase(), full = st.ids.length >= n;
+        const gain = Object.fromEntries((full ? [] : E.suggest(st.ids, st.mode, p)).map(x => [x.id, x.s]));
+        const list = COOKIES.filter(c => !q || c.name.toLowerCase().includes(q)).sort((a, b) => (gain[b.id] ?? E.modeFit(b.id, st.mode)) - (gain[a.id] ?? E.modeFit(a.id, st.mode)));
+        BB.$('#tsort').textContent = full ? 'The stage is full. Remove a Cookie to swap it.' : st.ids.length ? 'Sorted by the score your team would reach.' : 'Sorted by how well they fit this mode.';
+        BB.lineup(BB.$('#tpick'), { cls: 'mini', min: 118, groups: [{ items: list.map(c => ({ ...seatOf(c), tag: '', hint: '', sub: `${esc(ROLE[c.role]?.label)} <b class="num">${gain[c.id] ?? E.modeFit(c.id, st.mode)}</b>`, pressed: st.ids.includes(c.id), cls: st.ids.includes(c.id) ? 'on' : '', dim: (p && !p.includes(c.id)) || (full && !st.ids.includes(c.id)) })), end: `<b class="ec-n num">${list.length}</b><small>Cookies</small>` }] });
+        BB.$('#tcomps').innerHTML = M.comps.map((cp, i) => ({ cp, i })).sort((a, b) => b.cp.modes.includes(st.mode) - a.cp.modes.includes(st.mode)).map(({ cp, i }) => `<button class="comp" data-comp="${i}"><span class="comp-f">${cp.ids.filter(x => byId[x]).map(x => `<span class="seat-art">${BB.figure(artOf(byId[x]), '')}</span>`).join('')}</span><b>${esc(cp.name)}</b><small>${esc(cp.why)}</small></button>`).join('');
       };
-      BB.$('#tlay').addEventListener('click', e => {
-        if (e.target.closest('#tcopy')) { BB.copy(`${modeName(st.mode)} team (score ${E.teamScore(st.ids, st.mode)}): ${st.ids.map(i => byId[i].name).join(', ')}`, 'Team copied'); return; }
-        const a = e.target.closest('[data-add]'), r = e.target.closest('[data-rm]'), cp = e.target.closest('[data-comp]');
-        if (r) { e.preventDefault(); st.ids = st.ids.filter(x => x !== r.dataset.rm); draw(); return; }
-        if (a && !a.disabled) { const id = a.dataset.add; st.ids = st.ids.includes(id) ? st.ids.filter(x => x !== id) : st.ids.concat(id); draw(); }
-        if (cp) { const comp = M.comps[+cp.dataset.comp]; st.mode = comp.modes[0]; st.ids = comp.ids.slice(); draw(); }
+      const toggle = id => { if (st.ids.includes(id)) st.ids = st.ids.filter(x => x !== id); else if (st.ids.length < size() && (!pool() || pool().includes(id))) st.ids = st.ids.concat(id); else return; draw(); };
+      BB.$('#tstage').addEventListener('click', e => {
+        const r = e.target.closest('[data-rm]'); if (r) { e.stopPropagation(); return toggle(r.dataset.rm); }
+        if (e.target.closest('[data-pick]')) { BB.$('#tpick').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       });
+      BB.onSeat(BB.$('#tstage'), (id, s) => openCookie(id, s, st.ids));
+      BB.onSeat(BB.$('#tpick'), id => toggle(id));
+      BB.$('#tcomps').addEventListener('click', e => { const b = e.target.closest('[data-comp]'); if (!b) return; const cp = M.comps[+b.dataset.comp]; if (!cp.modes.includes(st.mode)) st.mode = cp.modes[0]; st.ids = cp.ids.slice(); draw(); BB.$('#tstage').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
       BB.$('#tmode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.mode = b.dataset.v; draw(); });
       BB.$('#town').addEventListener('change', e => { st.own = e.target.checked; if (st.own && !owned().length) BB.toast('Tick the Cookies you have in My Cookies first'); st.ids = st.ids.filter(i => !st.own || mine(i).owned); draw(); });
       BB.$('#tq').addEventListener('input', draw);
-      BB.$('#tauto').addEventListener('click', () => { st.ids = E.bestTeam(st.mode, pool(), size()); draw(); });
+      BB.$('#tauto').addEventListener('click', () => { st.ids = E.bestTeam(st.mode, pool(), size()); draw(); BB.$('#tstage').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
       BB.$('#tclear').addEventListener('click', () => { st.ids = []; draw(); });
+      BB.$('#tcopy').addEventListener('click', () => BB.copy(`${modeName(st.mode)} team (score ${E.teamScore(st.ids, st.mode)}): ${st.ids.map(i => byId[i].name).join(', ')}`, 'Team copied'));
       draw();
       BB.$('#tmode [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     },
@@ -382,41 +379,27 @@
   /* =========================================================== game modes guide (linked from Teams) */
   route(/^os-modes$/, () => {
     const mineIds = owned().map(c => c.id);
-    return head('Game modes guide', 'How each mode works, tips, and the Cookies whose kits suit it best.', crumbs('<a href="#os-team">Teams</a>', 'Game modes')) +
-      `<nav class="toolbar"><div class="chips">${MODES.map(m => `<a class="chip" href="#os-modes" data-jump="${m.id}">${esc(m.name)}</a>`).join('')}</div></nav>` +
+    return BB.masthead('Game modes', 'How each mode works, what wins it, and who to bring.', { count: MODES.length, crumbs: crumbs('<a href="#os-team">Teams</a>', 'Game modes') }) +
+      `<nav class="jump" aria-label="On this page">${MODES.map(m => `<button data-to="${m.id}">${esc(m.name)}</button>`).join('')}</nav>` +
       MODES.map(m => {
-        const top = COOKIES.map(c => ({ c, s: E.modeFit(c.id, m.id) })).sort((a, b) => b.s - a.s).slice(0, 6);
-        const n = m.size4 ? 4 : 3;
-        const yours = mineIds.length >= n ? E.bestTeam(m.id, mineIds, n) : null;
-        return `<section class="sec card stack" id="mode-${m.id}" style="gap:16px">
-          <div class="row" style="justify-content:space-between"><div><h2>${esc(m.name)}</h2><p class="mute small">${esc(m.size)} · ${esc(m.kind)}</p></div><a class="btn sm" href="#os-team" data-mode="${m.id}">Build a team for this</a></div>
-          <p>${esc(m.rules)}</p>
-          <div class="grid g2"><div class="stack"><h3>Tips</h3><ul class="prose small" style="padding-left:18px">${m.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-            <h3>What wins here</h3><div class="chips">${Object.entries(m.w).filter(([, w]) => w >= 2).sort((a, b) => b[1] - a[1]).map(([k]) => `<span class="pill">${E.TRAIT_LABEL[k]}</span>`).join('')}</div></div>
-          <div class="stack"><h3>Best Cookies for it</h3><div class="bars">${top.map(x => fitBar(x.c.name, x.s, '#os-cookie-' + x.c.id)).join('')}</div></div></div>
-          ${yours ? `<div class="stack"><h3>Your best team</h3><div class="row">${yours.map(i => ck(byId[i], 'Lv ' + (mine(i).level || 1), 'sm')).join('')}<span class="pill">Score ${E.teamScore(yours, m.id)}</span></div></div>` : ''}
-        </section>`;
-      }).join('') + `<section class="sec"><header><h2>Spell cards</h2><p>Six random cards per match. Pick up spawned cards, or take them from enemies who hold them.</p></header><div class="grid g3">${D.spells.map(spellCard).join('')}</div></section>`;
-  }, {
-    title: 'Game modes', after() {
-      BB.$$('[data-jump]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); BB.$('#mode-' + a.dataset.jump)?.scrollIntoView({ behavior: 'smooth' }); }));
-    },
-  });
-  const spellCard = s => `<div class="card row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px"><span class="spell">${img(s.img, s.name)}</span><div><b>${esc(s.name)}</b> <span class="tag">${esc(s.rarity)}</span><p class="small mute">${esc(s.desc)}</p>${s.note ? `<p class="small"><b>${esc(s.note)}</b></p>` : ''}</div></div>`;
+        const n = m.size4 ? 4 : 3, top = COOKIES.map(c => ({ c, s: E.modeFit(c.id, m.id) })).sort((a, b) => b.s - a.s).slice(0, 4), yours = mineIds.length >= n ? E.bestTeam(m.id, mineIds, n) : null;
+        return `<section class="psec" id="s-${m.id}"><header><h2>${esc(m.name)}</h2><p>${esc(m.size)} · ${esc(m.kind)}</p><a class="btn sm" href="#os-team" data-mode="${m.id}">Build a team</a></header>
+          <div class="modebody"><div class="stack"><p class="lead">${esc(m.rules)}</p><ul class="prose">${m.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+            <div class="chips">${Object.entries(m.w).filter(([, w]) => w >= 2).sort((a, b) => b[1] - a[1]).map(([k]) => `<span class="pill">${E.TRAIT_LABEL[k]}</span>`).join('')}</div>
+            ${yours ? `<div><h3>Your best team</h3><div class="row" style="margin-top:8px">${yours.map(i => ck(byId[i], 'Lv ' + (mine(i).level || 1), 'sm')).join('')}<span class="pill">${E.teamScore(yours, m.id)}</span></div></div>` : ''}</div>
+          <div><h3>Best Cookies for it</h3>${BB.crew(top.map(x => ({ id: x.c.id, href: `#os-cookie-${x.c.id}`, name: x.c.short, sub: x.s, cut: artOf(x.c) })), 'data-peek')}</div></div></section>`;
+      }).join('') + `<section class="band"><header class="band-h"><h2>Spell cards</h2><p>Six random cards per match. Pick up spawned cards, or take them from enemies who hold them.</p></header><div class="spells">${D.spells.map(spellCard).join('')}</div></section>`;
+  }, { title: 'Game modes', after() { BB.bindJump(); bindPeek(); } });
+  const spellCard = s => `<div class="spellrow"><span class="spell">${img(s.img, s.name)}</span><div><b>${esc(s.name)}</b> <span class="tag">${esc(s.rarity)}</span><p>${esc(s.desc)}</p>${s.note ? `<p><b>${esc(s.note)}</b></p>` : ''}</div></div>`;
 
-  /* =========================================================== my cookies (collection + advice) */
+  /* =========================================================== my cookies: tick them on the counter */
   route(/^os-advisor$/, () => { location.replace('#os-collection'); return ''; }, { title: 'My Cookies' });
-  route(/^os-collection$/, () => head('My Cookies', 'Tick the Cookies you have and set their levels. CrumbLog then suggests what to level up next and which Cookies would help you most. Everything stays on this device.') + `
+  route(/^os-collection$/, () => BB.masthead('My Cookies', 'Tap every Cookie you have, then set its level with − and +.', { side: `<div class="row"><button class="btn" id="cexp">${icon('copy')} Export</button><button class="btn" id="cimp">${icon('upload')} Import</button></div>` }) + `
     <div id="csum"></div>
-    <section class="sec stack" style="margin-top:28px"><h2>All Cookies</h2>
-    <div class="toolbar">
-      <input id="cq" class="input" type="search" placeholder="Find a Cookie" aria-label="Find a Cookie">
-      <div class="seg" id="cshow"><button data-v="all" aria-pressed="true">All</button><button data-v="owned" aria-pressed="false">Mine</button><button data-v="missing" aria-pressed="false">Not yet</button></div>
-      <button class="btn sm" id="call">I have them all</button>
-      <button class="btn sm" id="cexp">${icon('copy')} Export</button>
-      <button class="btn sm" id="cimp">${icon('upload')} Import</button>
-    </div>
-    <div class="tbl scroll"><table class="stk"><thead><tr><th>Have it</th><th>Cookie</th><th>Level</th><th>Oven Crowns</th><th>HP / ATK</th><th>Next level</th></tr></thead><tbody id="ctb"></tbody></table></div></section>
+    <div class="rail"><div class="rail-in">${BB.segHtml('cshow', [['all', 'All'], ['owned', 'Mine'], ['missing', 'Not yet']], 'all')}
+      <label class="find">${icon('search')}<input id="cq" type="search" placeholder="Find a Cookie" aria-label="Find a Cookie"></label><button class="btn sm" id="call">I have them all</button></div></div>
+    <div id="cgrid" class="lineup collect"></div>
+    <div id="cadv"></div>
     <dialog id="cdlg">
       <form method="dialog" class="stack" id="cform"><h3 id="cdt">Import</h3><p class="small mute" id="cdd">Paste a CrumbLog export (JSON), or choose the file.</p>
       <textarea id="cta" class="input" style="height:180px;padding:10px;font:13px ui-monospace,monospace"></textarea>
@@ -424,29 +407,30 @@
       <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel">Close</button><button class="btn primary" id="cgo" value="ok">Import</button></div></form></dialog>`, {
     title: 'My Cookies', after() {
       let show = 'all';
-      const sum = () => {
-        const l = owned();
-        BB.$('#csum').innerHTML = l.length ? collectionSummary(l, true) + advice(l) : `<div class="empty stack" style="justify-items:center;gap:10px"><b style="color:var(--ink)">Start by ticking the Cookies you have</b><span>Use the list below. You can set levels now or later.</span></div>`;
-      };
+      const sum = () => { const l = owned(); BB.$('#csum').innerHTML = collectionSummary(l, true); BB.$('#cadv').innerHTML = l.length ? advice(l) : ''; bindPeek(); };
+      const lab = (m, id) => m?.owned ? `<span class="stepper"><button data-lv="-1" aria-label="Lower level" ${(m.level || 1) <= 1 ? 'disabled' : ''}>−</button><b class="num">Lv ${m.level || 1}</b><button data-lv="1" aria-label="Raise level" ${(m.level || 1) >= M.maxLevel ? 'disabled' : ''}>+</button></span>` : `<span class="stepper off">Not yet</span>`;
+      const seat = (c, a) => ({ ...seatOf(c, a), hint: '', tag: '', sub: esc(ROLE[c.role]?.label), dim: !a[c.id]?.owned, pressed: !!a[c.id]?.owned, extra: lab(a[c.id]) });
       const draw = () => {
         const a = acct(), q = BB.$('#cq').value.toLowerCase();
-        BB.$('#ctb').innerHTML = COOKIES.filter(c => (!q || c.name.toLowerCase().includes(q)) && (show === 'all' || (show === 'owned') === !!a[c.id]?.owned)).map(c => {
-          const m = a[c.id] || {}, L = m.level || 1, s = E.statsAt(c, L), nx = E.chipsTo(c.rarity, L, L + 1);
-          return `<tr data-id="${c.id}"><td><input type="checkbox" data-f="owned" ${m.owned ? 'checked' : ''} aria-label="I have ${esc(c.name)}"></td><td>${ck(c, `${cap(c.rarity)} ${esc(ROLE[c.role]?.label)}`, 'sm')}</td>
-          <td data-l="Level"><select class="input" data-f="level" style="width:76px;height:36px" aria-label="Level">${Array.from({ length: M.maxLevel }, (_, i) => `<option ${i + 1 === L ? 'selected' : ''}>${i + 1}</option>`).join('')}</select></td>
-          <td data-l="Oven Crowns"><input class="input" data-f="crowns" type="number" min="0" inputmode="numeric" value="${m.crowns || ''}" placeholder="0" style="width:96px;height:36px" aria-label="Oven Crowns"></td>
-          <td data-l="HP / ATK" class="num">${fmt(s.hp)} / ${fmt(s.atk)}</td><td data-l="Next level" class="num small">${L >= M.maxLevel ? 'Max' : nx == null ? '—' : fmt(nx) + ' Soulchips'}</td></tr>`;
-        }).join('');
+        const list = newest.filter(c => (!q || c.name.toLowerCase().includes(q)) && (show === 'all' || (show === 'owned') === !!a[c.id]?.owned));
+        BB.lineup(BB.$('#cgrid'), { min: 150, groups: RAR.map(r => { const g = list.filter(c => c.rarity === r), all = COOKIES.filter(c => c.rarity === r); return { title: rarityImg(r), note: `<b class="num">${all.filter(c => a[c.id]?.owned).length} / ${all.length}</b>`, items: g.map(c => seat(c, a)), end: endcap(g, 'rarity') }; }), minCols: innerWidth < 330 ? 2 : 3 });
         sum();
       };
-      BB.$('#ctb').addEventListener('change', e => {
-        const tr = e.target.closest('tr'), f = e.target.dataset.f; if (!tr || !f) return;
-        const v = f === 'owned' ? e.target.checked : +e.target.value || (f === 'level' ? 1 : 0);
-        setMine(tr.dataset.id, f === 'owned' ? { owned: v } : { [f]: v, owned: true }); draw();
+      const redo = id => {   // update one seat in place so nothing jumps
+        const a = acct(), s = BB.$(`#cgrid [data-id="${id}"]`), on = !!a[id]?.owned; if (!s) return;
+        s.classList.toggle('dim', !on); s.querySelector('.hit').setAttribute('aria-pressed', on); s.querySelector('.stepper').outerHTML = lab(a[id]);
+        const r = byId[id].rarity, all = COOKIES.filter(c => c.rarity === r), n = s.closest('.shelf').querySelector('.shelf-h p b'); if (n) n.textContent = `${all.filter(c => a[c.id]?.owned).length} / ${all.length}`;
+        sum();
+      };
+      BB.$('#cgrid').addEventListener('click', e => {
+        const s = e.target.closest('[data-id]'); if (!s) return; const id = s.dataset.id, m = mine(id), st = e.target.closest('[data-lv]');
+        if (st) setMine(id, { owned: true, level: Math.min(M.maxLevel, Math.max(1, (m.level || 1) + +st.dataset.lv)) });
+        else if (e.target.closest('[data-hit]')) { e.preventDefault(); setMine(id, { owned: !m.owned }); } else return;
+        redo(id); if (!st && show !== 'all') draw();
       });
       BB.$('#csum').addEventListener('click', e => { if (e.target.closest('[data-myteams]')) { const st = store.get(TKEY, { ids: [], mode: 'castle-crasher' }); st.own = true; st.ids = []; store.set(TKEY, st); } });
       BB.$('#cq').addEventListener('input', draw);
-      BB.$('#cshow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show = b.dataset.v; BB.$$('#cshow button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+      BB.$('#cshow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show = b.dataset.v; BB.press('#cshow', show); draw(); });
       BB.$('#call').addEventListener('click', () => { COOKIES.forEach(c => { if (!mine(c.id).owned) setMine(c.id, { owned: true }); }); draw(); BB.toast('All Cookies ticked'); });
       const dlg = BB.$('#cdlg');
       BB.$('#cexp').addEventListener('click', () => {
@@ -475,12 +459,11 @@
     const upgrades = list.filter(c => (a[c.id].level || 1) < M.maxLevel).map(c => { const L = a[c.id].level || 1, un = M.unlocks.find(u => u.lv > L); return { c, L, un, nx: E.chipsTo(c.rarity, L, L + 1), pr: avgFit(c.id) * (1 + (M.maxLevel - L) / M.maxLevel) + (un && un.lv - L <= 1 ? 12 : 0) }; }).sort((x, y) => y.pr - x.pr).slice(0, 4);
     const gaps = Object.keys(ROLE).filter(r => !list.some(c => c.role === r));
     const wish = COOKIES.filter(c => !a[c.id]?.owned).map(c => ({ c, gap: gaps.includes(c.role), s: avgFit(c.id) + (gaps.includes(c.role) ? 12 : 0) })).sort((x, y) => y.s - x.s).slice(0, 4);
-    const tile = (c, line) => `<a class="card row" href="#os-cookie-${c.id}" style="flex-wrap:nowrap;gap:12px;padding:14px">${img(c.img.head, c.short).replace('<img ', '<img style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--soft);flex:none" ')}<div class="stack" style="gap:2px"><b>${esc(c.name)}</b><span class="small mute">${line}</span></div></a>`;
-    return `<section class="sec stack" style="margin-top:28px"><div class="row" style="justify-content:space-between"><h2>Level these up next</h2><a class="link small" href="#os-team" data-myteams>See your best teams →</a></div>
-      <p class="hint">Strong Cookies that are still low level, or one level away from a new skill or passive.</p>
-      ${upgrades.length ? `<div class="grid g2">${upgrades.map(u => tile(u.c, `Lv ${u.L} → ${u.L + 1}${u.nx != null ? ` · ${fmt(u.nx)} Soulchips` : ''}${u.un && u.un.lv - u.L <= 1 ? ` · unlocks: ${esc(u.un.what)}` : ''}`)).join('')}</div>` : '<p class="mute">Every Cookie you have is at max level.</p>'}</section>
-      ${wish.length ? `<section class="sec stack" style="margin-top:28px"><h2>Worth getting</h2><p class="hint">Strong all-rounders you don't have yet${gaps.length ? `, and roles you're missing (${gaps.map(g => ROLE[g].label).join(', ')})` : ''}.</p>
-      <div class="grid g2">${wish.map(w => tile(w.c, `${cap(w.c.rarity)} ${esc(ROLE[w.c.role].label)}${w.gap ? ' · fills a missing role' : ''}`)).join('')}</div></section>` : ''}`;
+    const row = (c, line) => `<a class="led" href="#os-cookie-${c.id}" data-peek="${c.id}"><span class="seat-art">${BB.figure(artOf(c), '')}</span><div><h3>${esc(c.short)}</h3><p>${line}</p></div></a>`;
+    return `<section class="band"><header class="band-h"><h2>Level these up next</h2><a class="link" href="#os-team" data-myteams>See your best teams</a></header>
+      ${upgrades.length ? `<div class="ledger two">${upgrades.map(u => row(u.c, `Lv ${u.L} → ${u.L + 1}${u.nx != null ? ` · ${fmt(u.nx)} Soulchips` : ''}${u.un && u.un.lv - u.L <= 1 ? ` · unlocks: ${esc(u.un.what)}` : ''}`)).join('')}</div>` : '<p class="mute">Every Cookie you have is at max level.</p>'}</section>
+      ${wish.length ? `<section class="band"><header class="band-h"><h2>Worth getting</h2>${gaps.length ? `<p>Roles you're missing: ${gaps.map(g => ROLE[g].label).join(', ')}</p>` : ''}</header>
+      <div class="ledger two">${wish.map(w => row(w.c, `${cap(w.c.rarity)} ${esc(ROLE[w.c.role].label)}${w.gap ? ' · fills a missing role' : ''}`)).join('')}</div></section>` : ''}`;
   }
 
   /* =========================================================== compare (linked from Cookie pages) */
@@ -503,8 +486,8 @@
           ['Basic range', c => esc(cap(sk(c, 'basic', 'range')))], ['Basic cooldown', c => esc(sk(c, 'basic', 'cd')) + ' s'], ['Special cooldown', c => esc(sk(c, 'special', 'cd')) + ' s'], ['Ultimate cooldown', c => esc(sk(c, 'ultimate', 'cd')) + ' s'],
           ['Best mode', c => esc(E.bestModes(c.id, 1)[0].m.name)], ['Build', c => { const b = E.build(c.id); return b ? esc([b.sp, b.ul].filter(Boolean).join(' / ')) : '—'; }],
         ];
-        BB.$('#cmpout').innerHTML = `<div class="tbl scroll"><table><thead><tr><th></th>${cs.map(c => `<th>${ck(c, '', 'sm')}</th>`).join('')}</tr></thead><tbody>${rows.map(([l, f]) => `<tr><td class="mute small">${l}</td>${cs.map(c => `<td class="num">${f(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-        <div class="grid g3" style="margin-top:14px">${cs.map(c => `<div class="card stack"><b>${esc(c.short)}: strengths</b>${bars(E.traits[c.id])}</div>`).join('')}</div>
+        BB.$('#cmpout').innerHTML = BB.arena({ slots: cs.map(c => ({ id: c.id, href: `#os-cookie-${c.id}`, name: c.short, sub: esc(ROLE[c.role]?.label), cut: artOf(c) })) }) + `<div class="tbl scroll" style="margin-top:24px"><table><thead><tr><th></th>${cs.map(c => `<th>${ck(c, '', 'sm')}</th>`).join('')}</tr></thead><tbody>${rows.map(([l, f]) => `<tr><td class="mute small">${l}</td>${cs.map(c => `<td class="num">${f(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <div class="grid g3" style="margin-top:14px">${cs.map(c => `<div class="stack"><h3>${esc(c.short)}</h3>${radarOf(c.id)}</div>`).join('')}</div>
         <p class="note" style="margin-top:12px">ATK is the wiki's base value. For Cookies added after July 2026 the wiki lists 1,000 ATK as a placeholder, so compare skill damage on their pages instead.</p>`;
       };
       [0, 1, 2].forEach(i => BB.$('#cmp' + i).addEventListener('change', draw)); BB.$('#cmplv').addEventListener('input', draw); draw();
@@ -536,89 +519,65 @@
   /* old tier list address: send people to Cookies */
   route(/^os-tiers$/, () => { location.replace('#os-cookies'); return ''; }, { title: 'Cookies' });
 
-  /* =========================================================== outfits */
-  // Card shows the outfit's illustration; hovering (or pressing and holding) swaps to its in-game model.
-  const outfitFig = o => {
-    const a = o.cut?.art, m = o.cut?.img;
-    if (!a && !m) return `<div class="kart none">${NOART(o.cookie)}</div>`;
-    return BB.kart(a || m, o.name, { after: a ? '' : '<span class="kflag">No illustration yet</span>' });
-  };
+  /* =========================================================== outfits: the same counter, sorted like a wardrobe */
+  const oArt = o => o.cut?.art || o.cut?.img;
+  const outfitSeat = (o, own = outfitsOwned(), byCookie) => ({ id: o.id, href: `#os-outfits`, name: o.name, back: o.cookie.short, cut: oArt(o), ghost: oArt(o) ? null : artOf(o.cookie), none: 'No picture released yet', cls: 'wear', own: !!own[o.id], ownLabel: `I have ${o.name}`,
+    sub: byCookie ? esc(o.series || cap(o.rarity || '')) : esc(o.cookie.short), tag: o.released && BB.daysSince(o.released) <= 30 ? 'New' : '' });
+  const siblings = o => OUTFITS.filter(x => x.cookie === o.cookie && oArt(x));
+  function outfitView(id) {
+    const o = outfitById[id]; if (!o) return null;
+    const c = o.cookie, sibs = siblings(o), set = o.series ? OUTFITS.filter(x => x.series === o.series && x.id !== o.id) : [], have = !!outfitsOwned()[id];
+    const looks = [['Illustration', o.cut?.art], ['In game', o.cut?.img], ...(o.rarity !== 'original' && artOf(c) ? [['Original look', artOf(c)]] : [])].filter(x => x[1]).map(([label, cut]) => ({ label, cut }));
+    return {
+      name: o.name, back: c.short, looks: oArt(o) ? looks : [], ghost: oArt(o) ? null : artOf(c), strip: sibs.length > 1 ? { label: `${c.short}'s wardrobe`, items: sibs.map(x => ({ id: x.id, name: x.name, cut: oArt(x), go: true })) } : null,
+      html: `<header class="th-h"><div class="row">${o.rarity === 'original' ? '<span>Original outfit</span>' : o.rarity ? rarityImg(o.rarity) : ''}</div><h2 id="th-name">${esc(o.name)}</h2>${o.desc ? `<p class="lead story">${esc(o.desc)}</p>` : ''}</header>
+        <section class="minebox"><label class="switch"><input type="checkbox" data-m="oown" ${have ? 'checked' : ''}><i></i><b>I have this outfit</b></label></section>
+        <dl class="factgrid"><div><dt>Cookie</dt><dd>${esc(c.name)}</dd></div><div><dt>Series</dt><dd>${esc(o.series || '—')}</dd></div><div><dt>Released</dt><dd>${o.released ? BB.date(o.released) : '—'}</dd></div><div><dt>Wardrobe</dt><dd>${c.costumes.filter(x => outfitsOwned()[x.id]).length} / ${c.costumes.length}</dd></div></dl>
+        ${set.length ? `<section><div class="th-sh"><h3>Same series</h3><span class="small mute">${esc(o.series)}</span></div>${BB.crew(set.slice(0, 8).map(x => ({ id: x.id, href: '#os-outfits', name: x.name, sub: esc(x.cookie.short), cut: oArt(x) })))}</section>` : ''}
+        <section><h3>Who's wearing it</h3><a class="led" href="#os-cookie-${c.id}"><span class="seat-art">${BB.figure(artOf(c), '')}</span><div><h3>${esc(c.name)}</h3><p>${cap(c.rarity)} ${esc(ROLE[c.role]?.label)} · ${esc(bestOf[c.id][0].m.name)}</p><p>${esc(E.build(c.id)?.note || ROLE[c.role]?.blurb || '')}</p></div></a></section>
+        <p class="small mute">${madeBy(o.by)}. Text: <a class="link" href="${esc(outfitSrc(o))}" target="_blank" rel="noopener">${esc(c.name)} outfits on the Cookie Run Wiki</a>. © Devsisters.</p>`,
+      after(root) { root.querySelector('[data-m="oown"]').addEventListener('change', () => { toggleOutfit(id); dispatchEvent(new Event('bb:outfits')); }); },
+    };
+  }
+  const openOutfit = (id, from, ids) => BB.theatre({ ids: ids || OUTFITS.map(o => o.id), id, from, view: outfitView, pre: x => outfitById[x] && oArt(outfitById[x]) });
+  function bindOutfits(root, order, after) {
+    root.addEventListener('click', e => { const t = e.target.closest('[data-own]'); if (!t) return; e.stopPropagation(); t.setAttribute('aria-pressed', toggleOutfit(t.dataset.own)); after?.(); }, true);
+    BB.onSeat(root, (id, s) => openOutfit(id, s, order()));
+  }
+  const rars = ['epic', 'rare', 'common', 'original'].filter(r => OUTFITS.some(o => o.rarity === r));
   route(/^os-outfits$/, () => {
-    const rars = ['epic', 'rare', 'common', 'original'].filter(r => OUTFITS.some(o => o.rarity === r));
-    return head('Outfits', `All ${OUTFITS.length} OvenSmash outfits with their official illustrations. Tap one for details and tick the ones you have.`) + `
-    <div class="toolbar">
-      <input id="oq" class="input" type="search" placeholder="Search outfits, Cookies or series" aria-label="Search outfits">
-      <select id="ock" class="input" style="width:auto;flex:0 1 240px" aria-label="Cookie"><option value="">All Cookies</option>${[...COOKIES].sort((a, b) => a.name.localeCompare(b.name)).filter(c => c.costumes.length).map(c => `<option value="${c.id}">${esc(c.name)} (${c.costumes.length})</option>`).join('')}</select>
-      <div class="seg" id="oown"><button data-v="all">All</button><button data-v="owned">Mine</button><button data-v="missing">Not yet</button></div>
-    </div>
-    <div class="toolbar"><div class="chips" id="orar"><button class="chip" data-v="">All rarities</button>${rars.map(r => `<button class="chip" data-v="${r}">${r === 'original' ? 'Original' : rarityImg(r)}</button>`).join('')}</div><span class="small mute" id="ocount"></span></div>
-    <div class="cgrid" id="ogrid"></div>
-    <p class="note" style="margin-top:20px">${OUTFITS.filter(o => o.cut?.art || o.cut?.img).length} of ${OUTFITS.length} outfits have art on the wiki so far. The rest show a placeholder until it's uploaded.</p>
-    <dialog id="odlg" class="wide" aria-labelledby="odn"><div id="obody"></div></dialog>`;
+    return BB.masthead('Outfits', 'Tap an outfit to see it up close, compare it with the original look and find the rest of its series.', { count: OUTFITS.length, side: `<label class="find">${icon('search')}<input id="oq" type="search" placeholder="Search outfits, Cookies or series" aria-label="Search outfits"></label>` }) + `
+    <div class="tally one" id="otally"></div>
+    <div class="rail"><div class="rail-in">${BB.segHtml('oby', [['rarity', 'Rarity'], ['series', 'Series'], ['cookie', 'Cookie'], ['new', 'Newest']], 'rarity')}
+      <div class="chips" id="orar"><button class="chip" data-v="">All rarities</button>${rars.map(r => `<button class="chip" data-v="${r}" aria-label="${cap(r)}">${r === 'original' ? 'Original' : rarityImg(r)}</button>`).join('')}</div>
+      ${BB.segHtml('oown', [['all', 'All'], ['owned', 'Mine'], ['missing', 'Not yet']], 'all')}</div></div>
+    <div id="ogrid" class="lineup"></div>`;
   }, {
     title: 'Outfits', after() {
-      const f = Object.assign({ q: '', ck: '', rar: '', own: 'all' }, ui('ofilters', {}));
-      const pre = ui('ocookie', ''); if (pre) { f.ck = pre; setUi('ocookie', ''); }
-      const press = (sel, v) => BB.$$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
-      BB.$('#oq').value = f.q; BB.$('#ock').value = f.ck; press('#orar', f.rar); press('#oown', f.own);
+      const f = Object.assign({ q: '', rar: '', own: 'all', by: 'rarity' }, ui('ofilters', {})); delete f.ck;
+      const pre = ui('ocookie', ''); if (pre) { f.q = byId[pre]?.short || ''; f.by = 'rarity'; f.rar = ''; f.own = 'all'; setUi('ocookie', ''); }
+      BB.$('#oq').value = f.q; let order = [];
+      const tally = () => { const n = Object.keys(outfitsOwned()).filter(x => outfitById[x]).length; BB.$('#otally').innerHTML = `<div class="tally-big"><b class="num">${n}</b><span>/ ${OUTFITS.length}</span><small>Outfits owned</small><i><u style="width:${n / OUTFITS.length * 100}%"></u></i></div>`; };
       const draw = () => {
-        setUi('ofilters', f);
+        setUi('ofilters', f); BB.press('#orar', f.rar); BB.press('#oown', f.own); BB.press('#oby', f.by);
         const own = outfitsOwned(), q = f.q.trim().toLowerCase();
-        const list = OUTFITS.filter(o => (!q || (o.name + ' ' + o.cookie.name + ' ' + (o.series || '')).toLowerCase().includes(q)) && (!f.ck || o.cookie.id === f.ck) && (!f.rar || o.rarity === f.rar) && (f.own === 'all' || (f.own === 'owned') === !!own[o.id]))
-          .sort((a, b) => (!a.cut?.art - !b.cut?.art) || (!(a.cut?.art || a.cut?.img) - !(b.cut?.art || b.cut?.img)) || (b.released || '').localeCompare(a.released || ''));
-        BB.$('#ocount').textContent = `${list.length} shown · ${Object.keys(own).length} ticked`;
-        BB.$('#ogrid').innerHTML = list.map((o, i) => `<div class="kcard" data-open="${esc(o.id)}" role="button" tabindex="0" aria-label="${esc(o.name)}" style="--i:${i}">
-          ${outfitFig(o)}
-          <button class="chk" data-own="${esc(o.id)}" aria-pressed="${!!own[o.id]}" aria-label="I have ${esc(o.name)}" title="I have this">${icon('check')}</button>
-          <div class="kmeta"><b>${esc(o.name)}</b><span>${o.rarity === 'original' ? '<span class="rtext">Original</span>' : o.rarity ? rarityImg(o.rarity) : ''}<i>${esc(o.cookie.short)}</i></span></div></div>`).join('') || '<p class="empty" style="grid-column:1/-1">No outfits match. Try another search or filter.</p>';
+        const list = OUTFITS.filter(o => (!q || (o.name + ' ' + o.cookie.name + ' ' + (o.series || '')).toLowerCase().includes(q)) && (!f.rar || o.rarity === f.rar) && (f.own === 'all' || (f.own === 'owned') === !!own[o.id]))
+          .sort((a, b) => (!oArt(a) - !oArt(b)) || (!a.cut?.art - !b.cut?.art) || (b.released || '').localeCompare(a.released || ''));
+        const pack = (title, g, note) => ({ title, note, ids: g.map(o => o.id), items: g.map(o => outfitSeat(o, own, f.by === 'cookie')), end: `<b class="ec-n num">${g.filter(o => own[o.id]).length}/${g.length}</b><small>Outfits owned</small>` });
+        const by = k => [...new Set(list.map(k))].map(v => [v, list.filter(o => k(o) === v)]);
+        const groups = f.by === 'series' ? by(o => o.series || '').sort((a, b) => !a[0] - !b[0] || (b[1][0].released || '').localeCompare(a[1][0].released || '')).map(([v, g]) => pack(`<span>${v ? esc(v) : 'No series'}</span>`, g))
+          : f.by === 'cookie' ? by(o => o.cookie).sort((a, b) => a[0].name.localeCompare(b[0].name)).map(([c, g]) => pack(`<span>${esc(c.short)}</span>`, g))
+          : f.by === 'new' ? [pack('<span>Newest first</span>', [...list].sort((a, b) => (b.released || '').localeCompare(a.released || '')))]
+          : rars.map(r => pack(r === 'original' ? '<span>Original</span>' : rarityImg(r), list.filter(o => o.rarity === r)));
+        order = groups.flatMap(g => g.ids);
+        BB.lineup(BB.$('#ogrid'), { groups, min: 176, minCols: 2 }); tally();
       };
-      const dlg = BB.$('#odlg');
-      const open = id => {
-        const o = outfitById[id]; if (!o) return;
-        const views = [['art', 'Illustration'], ['img', 'In game']].filter(([k]) => o.cut?.[k]);
-        BB.$('#obody').innerHTML = `<div class="oview">
-          <div class="stack" style="gap:10px"><div class="vframe" id="ovf"></div>
-            ${views.length > 1 ? `<div class="seg" id="ovk" style="justify-self:center">${views.map(([k, l], i) => `<button data-k="${k}" aria-pressed="${i === 0}">${l}</button>`).join('')}</div>` : ''}</div>
-          <div class="stack">
-            <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="odn">${esc(o.name)}</h2><button class="iconbtn" id="ox" aria-label="Close">${icon('x')}</button></div>
-            <p><a class="link" href="#os-cookie-${o.cookie.id}">${esc(o.cookie.name)}</a> <span class="mute small">· ${esc(ROLE[o.cookie.role]?.label)}</span></p>
-            <div class="row">${o.rarity === 'original' ? '<span class="pill">Original outfit</span>' : o.rarity ? rarity(o.rarity) : ''}${o.series ? `<span class="pill">${esc(o.series)}</span>` : ''}${o.released ? `<span class="pill">${BB.date(o.released)}</span>` : ''}</div>
-            ${o.desc ? `<p class="story">${esc(o.desc)}</p>` : ''}
-            <label class="row small" style="min-height:44px"><input type="checkbox" id="oown1" ${outfitsOwned()[o.id] ? 'checked' : ''}> I have this outfit</label>
-            <p class="small mute">${madeBy(o.by)}. Text: <a class="link" href="${esc(outfitSrc(o))}" target="_blank" rel="noopener">${esc(o.cookie.name)} outfits on the Cookie Run Wiki</a>. © Devsisters.</p>
-          </div></div>`;
-        BB.$('#ox').onclick = () => dlg.close();
-        const show = k => {
-          const fr = BB.$('#ovf'), cut = o.cut?.[k], hw = fr.clientHeight / fr.clientWidth || 1.25;
-          fr.innerHTML = !k || !cut ? `<div class="kart none">${NOART(o.cookie)}</div>` : BB.kart(cut, o.name, { cls: 'big', min: .8, max: 1.6, eager: true, behind: `<span class="kname" aria-hidden="true">${esc(o.cookie.short)}</span>` });
-          replay(fr);
-        };
-        BB.$('#ovk')?.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; BB.$$('#ovk button').forEach(x => x.setAttribute('aria-pressed', x === b)); show(b.dataset.k); });
-        BB.$('#oown1').onchange = () => { toggleOutfit(o.id); draw(); };
-        dlg.showModal(); show(views[0]?.[0]);
-      };
-      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-      const grid = BB.$('#ogrid');
-      // Press and hold on touch screens shows the in-game model, like hovering with a mouse.
-      let hold = null;
-      const unpeek = () => { clearTimeout(hold); BB.$$('#ogrid .peek').forEach(x => x.classList.remove('peek')); };
-      grid.addEventListener('pointerdown', () => {});
-      ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => grid.addEventListener(t, unpeek));
-      grid.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-open]')) open(e.target.dataset.open); });
-      grid.addEventListener('click', e => {
-        const own = e.target.closest('[data-own]');
-        if (own) { e.stopPropagation(); const on = toggleOutfit(own.dataset.own); own.setAttribute('aria-pressed', on); BB.$('#ocount').textContent = BB.$('#ocount').textContent.replace(/\d+ ticked/, `${Object.keys(outfitsOwned()).length} ticked`); if (f.own !== 'all') draw(); return; }
-        const c = e.target.closest('[data-open]'); if (!c) return;
-        if (c.dataset.peeked) { delete c.dataset.peeked; return; }
-        open(c.dataset.open);
-      });
-      grid.addEventListener('keydown', e => { const c = e.target.closest('[data-open]'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(c.dataset.open); } });
       BB.$('#oq').addEventListener('input', e => { f.q = e.target.value; draw(); });
-      BB.$('#ock').addEventListener('change', e => { f.ck = e.target.value; draw(); });
-      BB.$('#orar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; f.rar = b.dataset.v; press('#orar', f.rar); draw(); });
-      BB.$('#oown').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; f.own = b.dataset.v; press('#oown', f.own); draw(); });
+      for (const [sel, k] of [['#orar', 'rar'], ['#oown', 'own'], ['#oby', 'by']]) BB.$(sel).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; f[k] = b.dataset.v; draw(); });
+      bindOutfits(BB.$('#ogrid'), () => order, () => f.own === 'all' ? tally() : draw());
+      BB.live('bb:outfits', draw);
       draw();
-      const focus = ui('ofocus', ''); if (focus) { setUi('ofocus', ''); open(focus); }
+      const focus = ui('ofocus', ''); if (focus) { setUi('ofocus', ''); openOutfit(focus, null, order); }
     },
   });
 
@@ -627,6 +586,7 @@
     const a = e.target.closest('[data-ocookie]'); if (a) setUi('ocookie', a.dataset.ocookie);
     const f = e.target.closest('[data-ofocus]'); if (f) setUi('ofocus', f.dataset.ofocus);
     const m = e.target.closest('[data-mode]'); if (m) { const st = store.get(TKEY, { ids: [], own: false }); if (st.mode !== m.dataset.mode) st.ids = []; st.mode = m.dataset.mode; store.set(TKEY, st); }
+    const t = e.target.closest('[data-teamup]'); if (t) { const st = store.get(TKEY, { own: false }), id = t.dataset.teamup, md = bestOf[id][0].m; st.mode = md.id; st.ids = [id]; while (st.ids.length < (md.size4 ? 4 : 3)) { const n = E.suggest(st.ids, st.mode)[0]; if (!n) break; st.ids.push(n.id); } st.own = false; store.set(TKEY, st); }
     const c = e.target.closest('[data-cmp]'); if (c) { const cur = store.get('ovensmash:compare', []); store.set('ovensmash:compare', [c.dataset.cmp, ...cur.filter(x => x && x !== c.dataset.cmp)].slice(0, 3)); }
   }, true);
 

@@ -20,9 +20,9 @@ Deploy by uploading the folder to any static host (GitHub Pages, Netlify, Cloudf
 
 | Tab | What it does |
 | --- | --- |
-| Home | Start-here steps, the newest Cookie, the latest balance changes |
-| Cookies | All 37 Cookies grouped by in-game rarity; each Cookie page shows how to build it, skills, best modes, teammates, your level tracker, outfits |
-| Outfits | All 110 outfits: illustration on the card, in-game model on hover or press-and-hold, rarity, series, ownership |
+| Home | The newest Cookie, who wins each game mode, the latest balance changes |
+| Cookies | All 37 Cookies on one long counter, grouped by rarity, role or date. Tap one for a pop-up with its strengths, build, skills, teammates, outfits to try on and your level; the full page has everything |
+| Outfits | All 110 outfits by rarity, series, Cookie or date; the pop-up compares the illustration, the in-game look and the original look, and lists the rest of the series |
 | Teams | Pick a mode, add Cookies or let CrumbLog build the strongest team; mode rules and ready-made teams |
 | My Cookies | Tick the Cookies you have, set levels and Oven Crowns, get "level these next" and "worth getting" advice; import/export |
 
@@ -32,7 +32,7 @@ Linked from those pages (and searchable): All builds, Compare Cookies, Power Bis
 
 | Tab | What it does |
 | --- | --- |
-| Home | Start-here steps, the newest Cookie, Cookies by element |
+| Home | The newest Cookie, the best party for each element, the latest balance changes |
 | Cookies | All 64 Cookies grouped by rarity, filtered by element and role; each page shows the build (signature artifact, element equipment set, skill and promotion priorities), skills, promotions, teammates, your tracker, costumes, gifts |
 | Costumes | Every costume with its official illustration, rarity and story; tick the ones you have |
 | Teams | Pick Story, Tower Rift, Raid or Glass Labyrinth and its element; CrumbLog scores roles, element match and strength, and can find the best party from your Cookies |
@@ -67,6 +67,9 @@ display (leaving / arriving). It is skipped when the device asks for reduced mot
 ```
 index.html                 shell + script tags
 assets/css/app.css         the whole design system (light + dark tokens)
+assets/css/stage.css       the counter, the pop-up theatre, the team arena and page layouts
+assets/js/stage.js         the same pieces as code, shared by both games (BB.lineup, BB.theatre, BB.arena)
+assets/js/page.js          Cookie page behaviour shared by both games
 assets/js/core.js          helpers, storage, accounts, theme, icons, router primitives
 assets/js/i18n.js          languages and translations
 assets/js/app.js           sidebar, hub pages, search palette (/ or Ctrl+K)
@@ -77,7 +80,8 @@ games/ovensmash/
   engine.js                analysis: kit traits, mode fit, team score, stats by level
   views.js                 all OvenSmash pages
 games/toa/                 the same four files for Tower of Adventures
-assets/img/os/, img/toa/   images, resized to WebP (cut-* figures trimmed to their silhouette)
+assets/img/os/, img/toa/   images, resized to WebP (cut-* figures trimmed to their silhouette;
+                           mini/ holds small copies for the counters, made by tools/make_minis.py)
 assets/fonts/              Commissioner (variable, Latin subset) and its licence
 sources/                   preferred images: models/ and illustrations/ override the wiki
 tools/build_ovensmash.py   rebuilds OvenSmash data.js + images from the wiki API

@@ -16,3 +16,7 @@ Name each file after the Cookie or outfit id, as listed in `ids.txt`:
 
 PNG, WebP or JPEG. A transparent background works best, because the site trims
 every figure to its outline. Anything not supplied here keeps the wiki image.
+
+The outfit illustrations here come from Devsisters' official OvenSmash fan kit, the public Dropbox folder
+linked from <https://coo.kie.run/cos-fankit>. It has no illustration yet for the outfits that still show
+their in-game look on the site.

@@ -7,7 +7,7 @@
   const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   BB.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ESC[c]);
   // Wiki prose was sanitised at build time to text + <b>/<i> only; this keeps just those.
-  BB.rich = s => BB.esc(s).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/\n/g, '<br>');
+  BB.rich = s => BB.esc(s).replace(/&lt;(\/?)(b|i)&gt;/g, '<$1$2>').replace(/\s*&lt;hr\s*\/?&gt;\s*/g, '<br>').replace(/(?:&#39;|'){2,}/g, '').replace(/\n/g, '<br>');
   BB.fmt = n => n == null ? '—' : Number(n).toLocaleString('en-US');
   BB.date = iso => { if (!iso) return '—'; const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
   BB.today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -18,30 +18,6 @@
     ? `<img src="${BB.esc(src)}" alt="${BB.esc(alt)}" loading="lazy" decoding="async"${cls ? ` class="${cls}"` : ''} onerror="this.replaceWith(BB.ph(this.alt))">`
     : BB.phHtml(alt, cls);
   BB.phHtml = (alt, cls = '') => `<span class="ph ${cls}" aria-label="${BB.esc(alt)}" style="display:grid;place-items:center;width:100%;height:100%;min-height:40px;font:800 22px var(--display);color:var(--mute);background:var(--soft);border-radius:inherit">${BB.esc((alt || '?').trim()[0] || '?')}</span>`;
-  /* Art direction: stage a trimmed figure (cut = {src, ar, fx, fy}) to its own shape inside a
-     frame whose height/width ratio is hw. Tall figures scale up and break out of the top,
-     wide ones get a cinematic crop that follows the head, square ones sit grounded. */
-  BB.art = (cut, alt = '', o = {}) => {
-    if (!cut) return o.fallback ?? BB.phHtml(alt);
-    const hw = o.hw || 1, A = o.area || .82, ov = o.over || {}, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-    const ar = cut.ar, shape = ar < .78 ? 'tall' : ar > 1.25 ? 'wide' : 'sq';
-    let z = ov.z || clamp(Math.sqrt(A / (ar * hw)), .5, o.zmax || 1.12);
-    let wf = z * ar * hw;
-    const wmax = o.wmax || 1;   // never crop a figure at the sides: it stands free on the page
-    if (wf > wmax && !ov.z) { z = wmax / (ar * hw); wf = wmax; }
-    const fx = ov.x ?? cut.fx;
-    let left = o.align === 'right' && wf < 1 ? 97 - wf * 100 : wf <= 1 ? clamp(50 - wf * 50 + (fx - .5) * wf * 40, 0, 100 - wf * 100) : clamp(50 - fx * wf * 100, 100 - wf * 100, 0);
-    const bottom = ov.y ?? (shape === 'wide' && z < 1 ? (1 - z) * (o.float ?? 50) : 0);
-    const r = v => +v.toFixed(2);
-    return `<img class="fig ${shape}${z > 1.001 ? ' pops' : ''}" src="${BB.esc(cut.src)}" alt="${BB.esc(alt)}" loading="lazy" decoding="async" style="height:${r(z * 100)}%;width:${r(wf * 100)}%;left:${r(left)}%;bottom:${r(bottom)}%" onerror="this.replaceWith(BB.ph(this.alt))">`;
-  };
-  /* A card frame that takes the art's own shape (clamped), so the illustration fills it with no empty
-     band above or beside it. The box behind covers its lower part; the top stands free. */
-  BB.kart = (cut, alt = '', o = {}) => {
-    if (!cut) return `<div class="kart none">${o.fallback || ''}</div>`;
-    const ar = Math.min(o.max || 1.5, Math.max(o.min || .72, cut.ar));
-    return `<div class="kart ${o.cls || ''}" style="--ar:${ar.toFixed(3)}">${o.behind || ''}<img src="${BB.esc(cut.src)}" alt="${BB.esc(alt)}" loading="${o.eager ? 'eager' : 'lazy'}" decoding="async" onerror="this.replaceWith(BB.ph(this.alt))">${o.after || ''}</div>`;
-  };
   /* The front page's full-screen showcase of the newest Cookie: art, its name huge behind it, facts and the patch. */
   BB.showcase = o => `<section class="show">
       <div class="show-bg" aria-hidden="true"><span class="show-name">${BB.esc(o.short)}</span></div>
@@ -57,7 +33,6 @@
       <a class="show-patch" href="${o.patchHref}"><span class="pchip">${BB.esc(o.patchTag)}</span><span class="ptxt">${o.patchText}</span>${BB.icon('arrow')}</a>
     </section>`;
   BB.funFact = c => (c.trivia || []).map(t => t.replace(/<[^>]+>/g, '')).find(t => t.length > 30 && t.length < 260) || null;
-  BB.artShape = cut => !cut ? 'sq' : cut.ar < .78 ? 'tall' : cut.ar > 1.25 ? 'wide' : 'sq';
   BB.ph = alt => { const t = document.createElement('template'); t.innerHTML = BB.phHtml(alt); return t.content.firstChild; };
 
   /* ---------- icons (stroke, 24 grid) ---------- */

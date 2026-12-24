@@ -340,7 +340,10 @@ def _cut(rel, cid, maxside=820):
 #   sources/models/         3D models (standard Cookie and outfits), e.g. from CookieRun Comic Studio
 #   sources/illustrations/  official illustrations, e.g. Devsisters' Dropbox assets
 # <id> is a Cookie id (peach) or an outfit id (peach--martial-paragon); sources/ids.txt lists them all.
-IMAGE_SOURCES = {'wiki': 'Cookie Run Wiki', 'models': 'CookieRun Comic Studio', 'illustrations': 'Devsisters (official assets)'}
+IMAGE_SOURCES = {'wiki': 'Cookie Run Wiki', 'models': 'CookieRun Comic Studio', 'illustrations': 'Devsisters (official OvenSmash fan kit)'}
+
+# outfits whose in-game picture on the wiki shows a different outfit
+WRONG_MODEL = {'cream-ferret--guardian-of-dreams'}
 
 def local_src(kind, key):
     for ext in ('png', 'webp', 'jpg', 'jpeg'):
@@ -377,6 +380,7 @@ for c in cookies:
         cos['img'], img_by = pick('models', cos['id'], cos['img'], 640, 'src-model-' + cos['id'])
         if img_by == 'wiki' and cos['img'] and 'illustration' in cos['img']:   # the wiki sometimes files the illustration as the model
             cos['img'] = None
+        if cos['id'] in WRONG_MODEL: cos['img'] = None
         cos['art'], art_by = pick('illustrations', cos['id'], cos['art'], 1100, 'src-art-' + cos['id'])
         cos['by'] = {'art': art_by, 'img': img_by}
         cos['icon'] = localize(cos['icon'], 160)
@@ -387,7 +391,7 @@ open(os.path.join(ROOT, 'sources', 'ids.txt'), 'w').write('# id<TAB>name: name f
 for sp in spells:
     sp['img'] = localize(sp['img'], 128)
 promo = {k: localize(v, 1600) for k, v in promo.items()}
-rarityIcons = {k: localize(v, 96) for k, v in rarityIcons.items()}
+rarityIcons = {k: localize(v, 320) for k, v in rarityIcons.items()}
 uiIcons = {k: localize(v, 64) for k, v in uiIcons.items()}
 
 json.dump(CUTS, open(CUTS_PATH, 'w'))
