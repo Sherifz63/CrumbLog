@@ -1,0 +1,126 @@
+# id<TAB>name: name files in sources/toa/models/ and sources/toa/illustrations/ after these ids
+alchemist	Alchemist Cookie
+alchemist--love-potion-crafter	Alchemist Cookie: Love Potion Crafter
+angel	Angel Cookie
+angel--herald-of-blessings	Angel Cookie: Herald of Blessings
+chamomile	Chamomile Cookie
+chamomile--cleaning-maid	Chamomile Cookie: Cleaning Maid
+cherry	Cherry Cookie
+cherry--pajama-party	Cherry Cookie: Pajama Party
+chili-pepper	Chili Pepper Cookie
+chili-pepper--prison-breaker	Chili Pepper Cookie: Prison Breaker
+cream-soda	Cream Soda Cookie
+cream-soda--top-of-the-class	Cream Soda Cookie: Top of the Class
+cream-soda--witch-of-the-pink-night-sky	Cream Soda Cookie: Witch of the Pink Night Sky
+cream-soda--magical-soda	Cream Soda Cookie: Magical Soda
+crushed-pepper	Crushed Pepper Cookie
+crushed-pepper--pixel-flames	Crushed Pepper Cookie: Pixel Flames
+crushed-pepper--champion-of-the-ring	Crushed Pepper Cookie: Champion of the Ring
+dark-choco	Dark Choco Cookie
+gingerbrave	GingerBrave
+gingerbrave--brave-heart	GingerBrave: Brave Heart
+gingerbrave--ginger-claus-outfit	GingerBrave: Ginger Claus Outfit
+gingerbrave--gentlebrave-s-tuxedo	GingerBrave: GentleBrave's Tuxedo
+gumball	Gumball Cookie
+muscle	Muscle Cookie
+muscle--green-broccoli-giant	Muscle Cookie: Green Broccoli Giant
+ninja	Ninja Cookie
+ninja--mummy	Ninja Cookie: Mummy
+pistachio	Pistachio Cookie
+pistachio--justice-armor	Pistachio Cookie: Justice Armor
+plantain	Plantain Cookie
+plantain--red-banana-warrior	Plantain Cookie: Red Banana Warrior
+rockstar	Rockstar Cookie
+rockstar--ice-goblin	Rockstar Cookie: Ice Goblin
+rockstar--flaming-guitar	Rockstar Cookie: Flaming Guitar
+rye	Rye Cookie
+rye--neon-ranger	Rye Cookie: Neon Ranger
+rye--flawless-bodyguard	Rye Cookie: Flawless Bodyguard
+sting-durian	Sting Durian Cookie
+twisted-donut	Twisted Donut Cookie
+twisted-donut--part-time-dream-conductor	Twisted Donut Cookie: Part-time Dream Conductor
+twisted-donut--warm-winter	Twisted Donut Cookie: Warm Winter
+twisted-donut--sprout-cap-kindergartener	Twisted Donut Cookie: Sprout Cap Kindergartener
+werewolf	Werewolf Cookie
+werewolf--lonesome-shiba-inu	Werewolf Cookie: Lonesome Shiba Inu
+wizard	Wizard Cookie
+wizard--bitwise-technomancer	Wizard Cookie: Bitwise Technomancer
+lemon-zest	Lemon Zest Cookie
+lemon-zest--black-lightning-knight	Lemon Zest Cookie: Black Lightning Knight
+mala-sauce	Mala Sauce Cookie
+blackberry	Blackberry Cookie
+blackberry--ghastly-bride	Blackberry Cookie: Ghastly Bride
+candy-drop	Candy Drop Cookie
+candy-drop--shining-path	Candy Drop Cookie: Shining Path
+jalape-o	Jalapeño Cookie
+jalape-o--white-winged-royal	Jalapeño Cookie: White-Winged Royal
+lemon	Lemon Cookie
+lemon--festive-soldier	Lemon Cookie: Festive Soldier
+basil-pesto	Basil Pesto Cookie
+basil-pesto--azure-beast-mercenary	Basil Pesto Cookie: Azure Beast Mercenary
+sugar-globe	Sugar Globe Cookie
+peach	Peach Cookie
+peach--rosy-new-year	Peach Cookie: Rosy New Year
+ice-mint	Ice Mint Cookie
+ice-mint--cyboarder	Ice Mint Cookie: Cyboarder
+frostrock	Frostrock Cookie
+honeybear	Honeybear Cookie
+honeybear--scoop-of-sweetness	Honeybear Cookie: Scoop of Sweetness
+marbleberry	Marbleberry Cookie
+marbleberry--first-summer-holiday	Marbleberry Cookie: First Summer Holiday
+greenbell	Greenbell Cookie
+greenbell--maid-of-truthfulness	Greenbell Cookie: Maid of Truthfulness
+strawberry-mochi	Strawberry Mochi Cookie
+strawberry-mochi--maid-of-smiles	Strawberry Mochi Cookie: Maid of Smiles
+sonic-water	Sonic Water Cookie
+sonic-water--assassin-of-legend	Sonic Water Cookie: Assassin of Legend
+sundae	Sundae Cookie
+sundae--puppet-of-oblivion	Sundae Cookie: Puppet of Oblivion
+sundae--magic-academy-scholar	Sundae Cookie: Magic Academy Scholar
+banana-roti	Banana Roti Cookie
+banana-roti--happy-halloween	Banana Roti Cookie: Happy Halloween!
+buttermilk	Buttermilk Cookie
+buttermilk--blue-death-disciple	Buttermilk Cookie: Blue Death Disciple
+iris	Iris Cookie
+iris--petaldrift-stream	Iris Cookie: Petaldrift Stream
+iris--flower-under-the-moonlight	Iris Cookie: Flower Under the Moonlight
+dew	Dew Cookie
+dew--hot-summer-deals	Dew Cookie: Hot Summer Deals!
+dew--water-walking-noble	Dew Cookie: Water-walking Noble
+wind-asparagus	Wind Asparagus Cookie
+roasted-bacon	Roasted Bacon Cookie
+roasted-bacon--red-nosed-rascal	Roasted Bacon Cookie: Red-Nosed Rascal
+black-barley	Black Barley Cookie
+black-barley--winter-hunter-prep	Black Barley Cookie: Winter Hunter Prep
+stained-nougat	Stained Nougat Cookie
+melanchream	Melanchream Cookie
+shallot	Shallot Cookie
+shallot--earthsoul-shaman	Shallot Cookie: Earthsoul Shaman
+shiningberry	Shiningberry Cookie
+shiningberry--monitor-model-student	Shiningberry Cookie: Monitor Model Student
+neon-danish	Neon Danish Cookie
+neon-danish--fancy-alley-cat	Neon Danish Cookie: Fancy Alley Cat
+phoenix-pepper	Phoenix Pepper Cookie
+mala-longxia	Mala Longxia Cookie
+mala-longxia--plague-omen	Mala Longxia Cookie: Plague Omen
+cherry-cola	Cherry Cola Cookie
+cherry-cola--sunlit-summer-courage	Cherry Cola Cookie: Sunlit Summer Courage
+blue-mallow	Blue Mallow Cookie
+blue-mallow--summer-residence-relaxation	Blue Mallow Cookie: Summer Residence Relaxation
+moonlight	Moonlight Cookie
+milky-way	Milky Way Cookie
+milky-way--sweet-amp-spooky-departure	Milky Way Cookie: Sweet &amp; Spooky Departure
+milky-way--dawnlight-guide	Milky Way Cookie: Dawnlight Guide
+stardust	Stardust Cookie
+stardust--pumpkin-lit-night	Stardust Cookie: Pumpkin-Lit Night
+jackfruit	Jackfruit Cookie
+sancho	Sancho Cookie
+mad-syrup	Mad Syrup Cookie
+vinaigrette	Vinaigrette Cookie
+vinaigrette--perfect-clone	Vinaigrette Cookie: Perfect Clone
+opera-cake	Opera Cake Cookie
+mint-choco	Mint Choco Cookie
+kohlrabi	Kohlrabi Cookie
+kohlrabi--bittersweet-prince-of-hearts	Kohlrabi Cookie: Bittersweet Prince of Hearts
+kohlrabi--dawnlight-street-cat	Kohlrabi Cookie: Dawnlight Street Cat
+nuowu	Nuowu Cookie

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<script>/* pick the theme before first paint: saved choice, else the device setting */
+try{var t=JSON.parse(localStorage.getItem('bb:theme'));document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
+<title>Batchbook: Cookie Run companion</title>
+<meta name="claude:search" content="Batchbook is a fan-made companion site for CookieRun: OvenSmash and CookieRun: Tower of Adventures. For OvenSmash it has a Cookie database grouped by in-game rarity, Power Biscuit builds, a team builder with per-mode advice and an outfit gallery. For Tower of Adventures it has every Cookie with skills, promotions, signature artifacts and element gear, a party builder for Story, Tower Rift, Raid and Glass Labyrinth, and a costume gallery. Several accounts can live on one device, each with its own collection and a backup code to move it. Players mark the Cookies they own with levels and Oven Crowns to get personal team and upgrade advice. Simple five-tab layout for beginners, black-and-white design with the Commissioner font, light and dark themes, smooth animations and official art; adapts to desktop, phones and foldables.">
+<meta name="description" content="Builds, teams, outfits and account tracking for CookieRun: OvenSmash and CookieRun: Tower of Adventures. Fan-made, data from the Cookie Run Wiki.">
+<link rel="stylesheet" href="assets/fonts/commissioner.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="icon" href="assets/img/os/cros-head-gingerbrave.webp">
+</head>
+<body>
+<div id="app"><p style="padding:40px;font-family:system-ui">Loading Batchbook…</p></div>
+<noscript><p style="padding:40px">Batchbook needs JavaScript to run.</p></noscript>
+<!-- core -->
+<script src="assets/js/core.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="games/registry.js"></script>
+<!-- CookieRun: OvenSmash -->
+<script src="games/ovensmash/data.js"></script>
+<script src="games/ovensmash/meta.js"></script>
+<script src="games/ovensmash/engine.js"></script>
+<script src="games/ovensmash/views.js"></script>
+<script src="games/toa/data.js"></script>
+<script src="games/toa/meta.js"></script>
+<script src="games/toa/engine.js"></script>
+<script src="games/toa/views.js"></script>
+<!-- shell last: it renders the first page -->
+<script src="assets/js/app.js"></script>
+</body>
+</html>

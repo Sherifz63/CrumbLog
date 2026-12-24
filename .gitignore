@@ -1,0 +1,15 @@
+.cache/
+__pycache__/
+*.pyc
+.DS_Store
+
+# build intermediates: originals the site no longer serves (cut-*.webp are what pages load)
+assets/img/os/cros-illustration-*
+assets/img/os/cros-standard-*
+assets/img/os/card-*
+dist/
+assets/img/toa/toa-portrait-*
+assets/img/toa/toa-standard-*
+assets/img/toa/toa-costume-portrait-*
+assets/img/*/src-art-*
+assets/img/*/src-model-*

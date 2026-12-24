@@ -1,0 +1,148 @@
+# id<TAB>name: name files in sources/models/ and sources/illustrations/ after these ids
+bacon-roll	Bacon Roll Cookie
+bacon-roll--sporty-dancer	Bacon Roll Cookie: Sporty Dancer
+bacon-roll--crimson-lotus	Bacon Roll Cookie: Crimson Lotus
+bacon-roll--seaside-stroll	Bacon Roll Cookie: Seaside Stroll
+bacon-roll--troublemaker	Bacon Roll Cookie: Troublemaker
+blue-slushy	Blue Slushy Cookie
+blue-slushy--romantic-summer-guardian	Blue Slushy Cookie: Romantic Summer Guardian
+blue-slushy--wisteria-fairy	Blue Slushy Cookie: Wisteria Fairy
+blue-slushy--showdown-class-rep	Blue Slushy Cookie: Showdown Class Rep
+blue-slushy--cosmic-captain	Blue Slushy Cookie: Cosmic Captain
+blue-slushy--will-of-the-lotus	Blue Slushy Cookie: Will of the Lotus
+blue-slushy--rookie-dessert-guardian	Blue Slushy Cookie: Rookie Dessert Guardian
+blueberry-pie	Blueberry Pie Cookie
+blueberry-pie--platter-blue-of-justice	Blueberry Pie Cookie: Platter Blue of Justice
+blueberry-pie--cyber-palace-chamberlain	Blueberry Pie Cookie: Cyber Palace Chamberlain
+blueberry-pie--sunny-escape	Blueberry Pie Cookie: Sunny Escape
+blueberry-pie--grimoire-guardian	Blueberry Pie Cookie: Grimoire Guardian
+cherry	Cherry Cookie
+cherry--seaside-outing-sailor	Cherry Cookie: Seaside Outing Sailor
+cherry--explosive-dumplings	Cherry Cookie: Explosive Dumplings
+cherry--disco-dance-party	Cherry Cookie: Disco Dance Party
+cherry--demolition-daredevil	Cherry Cookie: Demolition Daredevil
+chili-pepper	Chili Pepper Cookie
+chili-pepper--street-rebel-rapper	Chili Pepper Cookie: Street Rebel Rapper
+chili-pepper--black-shark-punk	Chili Pepper Cookie: Black Shark Punk
+chili-pepper--fiery-outlaw	Chili Pepper Cookie: Fiery Outlaw
+dark-choco	Dark Choco Cookie
+dark-choco--noble-silver-knight-of-glory	Dark Choco Cookie: Noble Silver Knight of Glory
+dark-choco--garb-of-days-past	Dark Choco Cookie: Garb of Days Past
+dark-choco--crimson-dragon-prince	Dark Choco Cookie: Crimson Dragon Prince
+dark-choco--knight-of-darkness	Dark Choco Cookie: Knight of Darkness
+fruit-punch	Fruit Punch Cookie
+fruit-punch--rocket-gauntlet-captain	Fruit Punch Cookie: Rocket Gauntlet Captain
+fruit-punch--master-of-diamond-fists	Fruit Punch Cookie: Master of Diamond Fists
+fruit-punch--veteran-pilot	Fruit Punch Cookie: Veteran Pilot
+fruit-punch--caf-owner-amp-fixer	Fruit Punch Cookie: Café Owner &amp; Fixer
+gingerbrave	GingerBrave
+gingerbrave--summer-spirit	GingerBrave: Summer Spirit
+gingerbrave--bravest-salescookie	GingerBrave: Bravest Salescookie
+gingerbrave--brave-escapee	GingerBrave: Brave Escapee
+ice-pop	Ice Pop Cookie
+ice-pop--wave-guiding-sailor	Ice Pop Cookie: Wave-Guiding Sailor
+ice-pop--ice-surfer	Ice Pop Cookie: Ice Surfer
+ice-pop--unshaken-rookie-fixer	Ice Pop Cookie: Unshaken Rookie Fixer
+jerky	Jerky Cookie
+jerky--wondrously-cute-alice	Jerky Cookie: Wondrously Cute Alice
+jerky--celestial-wanderer	Jerky Cookie: Celestial Wanderer
+jerky--eccentric-little-vigilante	Jerky Cookie: Eccentric Little Vigilante
+latte	Latte Cookie
+latte--silver-mage-of-serene-honor	Latte Cookie: Silver Mage of Serene Honor
+latte--white-rabbit-tour-guide	Latte Cookie: White Rabbit Tour Guide
+latte--sunset-vacation	Latte Cookie: Sunset Vacation
+latte--bubbly-bubble-tea-time	Latte Cookie: Bubbly Bubble Tea Time
+latte--laid-back-professor	Latte Cookie: Laid-Back Professor
+madeleine	Madeleine Cookie
+madeleine--modern-royal-escort	Madeleine Cookie: Modern Royal Escort
+madeleine--high-tech-division-manager	Madeleine Cookie: High-Tech Division Manager
+madeleine--shining-knight-commander	Madeleine Cookie: Shining Knight Commander
+melon-soda	Melon Soda Cookie
+melon-soda--modern-retro-songwriter	Melon Soda Cookie: Modern Retro Songwriter
+melon-soda--cherry-soda-waitress	Melon Soda Cookie: Cherry Soda Waitress
+melon-soda--shark-swimsuit	Melon Soda Cookie: Shark Swimsuit
+melon-soda--cutest-influencer	Melon Soda Cookie: Cutest Influencer
+peach	Peach Cookie
+peach--squeaky-clean-morning	Peach Cookie: Squeaky-Clean Morning
+peach--bunny-radar-captain	Peach Cookie: Bunny Radar Captain
+peach--sweet-dreams-bath	Peach Cookie: Sweet Dreams Bath
+peach--martial-paragon	Peach Cookie: Martial Paragon
+peppermint	Peppermint Cookie
+peppermint--lime-tinted-explorer	Peppermint Cookie: Lime-Tinted Explorer
+peppermint--dreams-of-the-sea-sailor	Peppermint Cookie: Dreams of the Sea Sailor
+peppermint--cosmic-sailor	Peppermint Cookie: Cosmic Sailor
+peppermint--calm-of-the-tides	Peppermint Cookie: Calm of the Tides
+red-velvet	Red Velvet Cookie
+red-velvet--biker-kendo-captain	Red Velvet Cookie: Biker Kendo Captain
+red-velvet--cosmic-resistance	Red Velvet Cookie: Cosmic Resistance
+red-velvet--cake-legion-commander	Red Velvet Cookie: Cake Legion Commander
+rye	Rye Cookie
+rye--oven-conqueror-prefect	Rye Cookie: Oven Conqueror Prefect
+rye--white-night-outlaw	Rye Cookie: White Night Outlaw
+rye--dual-wielding-sentinel	Rye Cookie: Dual-Wielding Sentinel
+strawberry-crepe	Strawberry Crepe Cookie
+strawberry-crepe--maestro-cheshire-cat	Strawberry Crepe Cookie: Maestro Cheshire Cat
+strawberry-crepe--space-hacker	Strawberry Crepe Cookie: Space Hacker
+strawberry-crepe--wafflebot-engineer	Strawberry Crepe Cookie: Wafflebot Engineer
+string-cheese	String Cheese Cookie
+string-cheese--clockwork-trumpeter-doll	String Cheese Cookie: Clockwork Trumpeter Doll
+string-cheese--shimmering-dream-fairy	String Cheese Cookie: Shimmering Dream Fairy
+string-cheese--balletcore-vocalist	String Cheese Cookie: Balletcore Vocalist
+string-cheese--space-maid	String Cheese Cookie: Space Maid
+string-cheese--powerhouse-maid	String Cheese Cookie: Powerhouse Maid
+tiger-lily	Tiger Lily Cookie
+tiger-lily--wild-mint-maid	Tiger Lily Cookie: Wild Mint Maid
+tiger-lily--lunar-halo-watcher	Tiger Lily Cookie: Lunar Halo Watcher
+tiger-lily--neon-battlemaid	Tiger Lily Cookie: Neon Battlemaid
+tiger-lily--woodland-warrior	Tiger Lily Cookie: Woodland Warrior
+brie-cheese	Brie Cheese Cookie
+brie-cheese--master-of-the-snowfield	Brie Cheese Cookie: Master of the Snowfield
+brie-cheese--golden-beach-star	Brie Cheese Cookie: Golden Beach Star
+brie-cheese--rosy-punk-queen-of-hearts	Brie Cheese Cookie: Rosy Punk Queen of Hearts
+brie-cheese--melt-ent-director	Brie Cheese Cookie: Melt Ent. Director
+brie-cheese--master-of-the-crimson-dragon	Brie Cheese Cookie: Master of the Crimson Dragon
+brie-cheese--heir-of-lactose	Brie Cheese Cookie: Heir of Lactose
+camembert	Camembert Cookie
+camembert--today-s-lifeguard	Camembert Cookie: Today's Lifeguard
+camembert--wanderer-of-harmony	Camembert Cookie: Wanderer of Harmony
+camembert--party-waiter	Camembert Cookie: Party Waiter
+camembert--resort-tourist	Camembert Cookie: Resort Tourist
+camembert--enforcer-of-lactose	Camembert Cookie: Enforcer of Lactose
+espresso	Espresso Cookie
+espresso--spirit-realm-navigator	Espresso Cookie: Spirit Realm Navigator
+espresso--pioneer-of-coffee-magic	Espresso Cookie: Pioneer of Coffee Magic
+black-pudding	Black Pudding Cookie
+black-pudding--mad-hatter-modern-hanbok	Black Pudding Cookie: Mad Hatter Modern Hanbok
+black-pudding--the-grinders-captain	Black Pudding Cookie: The Grinders' Captain
+licorice	Licorice Cookie
+licorice--messenger-of-whispering-nightmares	Licorice Cookie: Messenger of Whispering Nightmares
+licorice--skull-rock-band-club	Licorice Cookie: Skull Rock Band Club
+licorice--licorice-minion-summoner	Licorice Cookie: Licorice Minion Summoner
+cream-soda	Cream Soda Cookie
+cream-soda--azure-rally-cheer-captain	Cream Soda Cookie: Azure Rally Cheer Captain
+cream-soda--student-council-president	Cream Soda Cookie: Student Council President
+white-peach	White Peach Cookie
+white-peach--sunset-sea-sailor	White Peach Cookie: Sunset Sea Sailor
+white-peach--the-cult-s-poison-fang	White Peach Cookie: The Cult's Poison Fang
+prosciutto	Prosciutto Cookie
+prosciutto--sonic-blade-captain	Prosciutto Cookie: Sonic Blade Captain
+prosciutto--sweet-melon-traveler	Prosciutto Cookie: Sweet Melon Traveler
+prosciutto--seasoned-swordscookie-s-return	Prosciutto Cookie: Seasoned Swordscookie's Return
+dj-miya	DJ Miya
+dj-miya--summer-jelly-dj	DJ Miya: Summer Jelly DJ
+dj-miya--idol-of-platter-city	DJ Miya: Idol of Platter City
+strawberry-mochi	Strawberry Mochi Cookie
+strawberry-mochi--dreamwalker-of-a-strange-night	Strawberry Mochi Cookie: Dreamwalker of a Strange Night
+strawberry-mochi--queen-of-the-block	Strawberry Mochi Cookie: Queen of the Block
+strawberry-mochi--mochi-fox-shrine-maiden-set	Strawberry Mochi Cookie: Mochi Fox Shrine Maiden Set
+cream-ferret	Cream Ferret Cookie
+cream-ferret--guardian-of-dreams	Cream Ferret Cookie: Guardian of Dreams
+goat-cheese	Goat Cheese Cookie
+witchberry	Witchberry Cookie
+witchberry--sweet-pumpkin-witch	Witchberry Cookie: Sweet Pumpkin Witch
+pistachio	Pistachio Cookie
+pistachio--platter-green-of-peace	Pistachio Cookie: Platter Green of Peace
+wind-archer	Wind Archer Cookie
+candy-apple	Candy Apple Cookie
+candy-apple--mischievous-apple-cat	Candy Apple Cookie: Mischievous Apple Cat
+sugar-globe	Sugar Globe Cookie
