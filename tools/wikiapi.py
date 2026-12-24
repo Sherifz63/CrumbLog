@@ -3,7 +3,7 @@ and image localising (download once, resize, store as WebP, trim figures)."""
 import json, os, re, time, urllib.parse, urllib.request, hashlib
 
 API = 'https://cookierun.wiki/mw/api.php'
-UA = {'User-Agent': 'Batchbook-fan-site-builder'}
+UA = {'User-Agent': 'CrumbLog-fan-site-builder'}
 
 
 class Wiki:

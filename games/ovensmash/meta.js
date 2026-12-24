@@ -1,6 +1,6 @@
 /* Hand-curated knowledge layer for CookieRun: OvenSmash.
  * Everything here is either sourced (see `sources`) or explicitly marked as
- * Batchbook analysis. Wiki-derived data (stats, skills, changelogs) lives in data.js. */
+ * CrumbLog analysis. Wiki-derived data (stats, skills, changelogs) lives in data.js. */
 window.BB_DATA = window.BB_DATA || {};
 window.BB_DATA.ovensmashMeta = {
   patch: { version: 'v1.13.02', date: '2026-12-10', label: 'Holiday update' },
@@ -100,7 +100,7 @@ window.BB_DATA.ovensmashMeta = {
   ],
 
   /* Overall tiers. `pg` = Pocket Gamer (Dec 6, 2026). Cookies it does not
-   * rank get a provisional Batchbook tier (`prov: true`). `noffTop` = also
+   * rank get a provisional CrumbLog tier (`prov: true`). `noffTop` = also
    * named as a top pick by noff.gg (Dec 2026). */
   tiers: {
     'goat-cheese': { t: 'S' }, 'cream-ferret': { t: 'S' }, 'dark-choco': { t: 'S', noffTop: true },
@@ -149,7 +149,7 @@ window.BB_DATA.ovensmashMeta = {
     'string-cheese': { sp: 'Heavy Barrel Bash', ul: 'Demolition Turret', p: ['hp-boost', 'battle-blessing'], alt: ['accel-special'], src: 'pgb', note: 'Best long-range sustained damage and the safest pick against Shadow Milk.' },
     'tiger-lily': { sp: 'Tiger Dash', ul: 'Feral Awakening', p: ['hp-boost', 'accel-special'], alt: ['shrub-master'], src: 'pgb', note: 'Underwhelming until Lv.6 unlocks Feral Awakening, then a bully.' },
     'white-peach': { sp: 'Shadow Repulse', ul: 'Blossom Flurry', p: ['accel-special', 'shrub-master'], src: 'pgb', note: 'Stealth marksman. Shadowbind stealth plus Shrub Master makes her impossible to track.' },
-    // ---- Batchbook analysis (no published guide yet): picked from the kit's numbers.
+    // ---- CrumbLog analysis (no published guide yet): picked from the kit's numbers.
     'goat-cheese': { sp: 'Grand Entrance', spAlt: 'Yours Truly', ul: "I'M THE G.O.A.T", p: ['accel-special', 'battle-blessing'], src: 'bb', note: 'Grand Entrance blocks 100% of healing for 3 s, which deletes supports in a burst window. Use Yours Truly (50% for 6 s) into sustained-heal teams. The G.O.A.T Ultimate variant gives back 10% of damage dealt as HP.' },
     'cream-ferret': { sp: 'Grow-Up Milk Bottle', ul: 'Trusty Ferret', ulAlt: 'Snuggly Ferret', p: ['hp-boost', 'accel-special'], src: 'bb', note: 'Grow-Up has the best numbers of the three bottles (1,200 DMG, 800 HP). Trusty Ferret heals 722 HP/s against Snuggly\u2019s 680. Accelerated Special means more bottles.' },
     'witchberry': { sp: 'Startle Rune', ul: 'More Cat-astrophe!', ulAlt: 'Cat-astrophe!', p: ['accel-special', 'hp-boost'], src: 'bb', note: 'Startle Rune pairs the highest damage with a 1 s launch. Two bombs (2 × 1,000) cover more of a control point than one big bomb.' },
@@ -160,7 +160,7 @@ window.BB_DATA.ovensmashMeta = {
     'sugar-globe': { sp: null, ul: null, p: ['hp-boost', 'accel-special'], src: 'bb', note: 'New on Dec 10. Only the basic attack is documented so far: 5 Freeze stacks, then freeze for 1.3 s. Passives are a safe default until the full kit is known.' },
   },
 
-  /* Hand-picked archetypes (Batchbook analysis); the team builder scores any trio. */
+  /* Hand-picked archetypes (CrumbLog analysis); the team builder scores any trio. */
   comps: [
     { name: 'Turtle fortress', ids: ['madeleine', 'peppermint', 'string-cheese'], modes: ['castle-crasher', 'drop-the-beat'], why: 'Tank on the point, the best support behind, and safe long-range damage. Hard to dislodge from any zone.' },
     { name: 'Pull and punish', ids: ['red-velvet', 'goat-cheese', 'melon-soda'], modes: ['smash-fight', 'gnome-battle'], why: 'Red Velvet grips a target, Goat Cheese blocks healing and executes, Melon Soda keeps the divers alive.' },

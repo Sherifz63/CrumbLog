@@ -1,4 +1,4 @@
-/* Batchbook core: tiny helpers shared by every game module.
+/* CrumbLog core: tiny helpers shared by every game module.
  * Games register themselves with BB.registerGame({...}); see games/registry.js. */
 (function () {
   const BB = window.BB = window.BB || {};
@@ -139,11 +139,11 @@
     /* A backup code holds one account's saved data for every game, to move it to another device. */
     exportCode(id = this.current()) {
       const data = {}; this.keys(id).forEach(k => { if (!/:ui:/.test(k)) data[k.replace(/^@[^:]+:/, '')] = raw.get(k); });
-      return btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, app: 'batchbook', name: this.name(id), data }))));
+      return btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, app: 'crumblog', name: this.name(id), data }))));
     },
     importCode(code, asNew = true) {
       let j; try { j = JSON.parse(decodeURIComponent(escape(atob(code.trim())))); } catch { throw new Error('That code could not be read.'); }
-      if (j?.app !== 'batchbook' || typeof j.data !== 'object') throw new Error('That is not a Batchbook backup code.');
+      if (!['crumblog', 'batchbook'].includes(j?.app) || typeof j.data !== 'object') throw new Error('That is not a CrumbLog backup code.');
       const id = asNew ? this.add(j.name || 'Imported account') : this.current();
       Object.entries(j.data).forEach(([k, v]) => { if (GAME_KEY.test(k) && !/:ui:/.test(k)) BB.store.set(k, v); });
       BB.emit('account', id); return id;

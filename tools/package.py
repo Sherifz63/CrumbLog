@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Package Batchbook for sharing.
+"""Package CrumbLog for sharing.
 
-  dist/batchbook.html       one self-contained file: CSS, JS and every image inlined
-  dist/batchbook-site.zip   the site folder (open index.html, or upload to any static host)
+  dist/crumblog.html       one self-contained file: CSS, JS and every image inlined
+  dist/crumblog-site.zip   the site folder (open index.html, or upload to any static host)
   dist/artifact/            the same pages with images inside each script, for hosts that limit file counts
 
 Only files tracked by git are packaged, which is exactly what the pages load.
@@ -20,10 +20,10 @@ os.makedirs(DIST, exist_ok=True)
 read = lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read()
 
 # 1) zip of the site folder
-zpath = os.path.join(DIST, 'batchbook-site.zip')
+zpath = os.path.join(DIST, 'crumblog-site.zip')
 with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as z:
     for f in files:
-        z.write(os.path.join(ROOT, f), 'batchbook/' + f)
+        z.write(os.path.join(ROOT, f), 'crumblog/' + f)
 
 # 2) single HTML file
 images = {f: 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(ROOT, f), 'rb').read()).decode()
@@ -45,7 +45,7 @@ def script(m):
     return '<script>\n' + js + '\n</script>'
 html = re.sub(r'<script src="([^"]+\.js)"></script>', script, html)
 html = inline(html)
-hpath = os.path.join(DIST, 'batchbook.html')
+hpath = os.path.join(DIST, 'crumblog.html')
 open(hpath, 'w', encoding='utf-8').write(html)
 
 # 3) few-file folder: each page file keeps its own path, with its images inlined

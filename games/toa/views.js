@@ -76,8 +76,8 @@
     const latest = newest[0], list = owned();
     const steps = [
       ['#toa-cookies', 'Find your Cookie', `Browse all ${COOKIES.length} Cookies by rarity and element. Each page shows the skills, the signature artifact and the gear to use.`, 'Browse Cookies'],
-      ['#toa-team', 'Build a party', 'Pick a mode and its element, then add Cookies, or let Batchbook find the best party from the Cookies you have.', 'Build a party'],
-      ['#toa-collection', 'Track your Cookies', 'Tick the Cookies you have with their level and stars. Everything is saved to your Batchbook account.', 'Add my Cookies'],
+      ['#toa-team', 'Build a party', 'Pick a mode and its element, then add Cookies, or let CrumbLog find the best party from the Cookies you have.', 'Build a party'],
+      ['#toa-collection', 'Track your Cookies', 'Tick the Cookies you have with their level and stars. Everything is saved to your CrumbLog account.', 'Add my Cookies'],
     ];
     const stepsHtml = `<div class="steps">${steps.map(([h, t, d, go], i) => `<a class="step" href="${h}"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p><span class="go">${go} ${icon('arrow')}</span></a>`).join('')}</div>`;
     // the latest balance update across every Cookie, for the strip at the bottom
@@ -91,7 +91,7 @@
       actions: `<a class="btn primary" href="#toa-cookie-${latest.id}"><span>How to build</span><span>${esc(latest.short)}</span></a><a class="btn" href="#toa-cookies">All Cookies</a>`,
       patchHref: lastUp.length ? `#toa-cookie-${lastUp[0].c.id}` : '#toa-cookies', patchTag: D.version ? `Version ${D.version}` : 'Latest update',
       patchText: lastUp.length ? `<b>${esc(upName)}</b> <span class="mute">· ${BB.date(topDate)} ·</span> <span>Cookies changed</span> <span class="mute">${[...new Set(lastUp.map(e => e.c.short))].slice(0, 4).map(esc).join(', ')}</span>` : `<span>${COOKIES.length} Cookies and ${COSTUMES.length} costumes</span>` });
-    if (returning()) return show + `${dash()}<details class="more sec"><summary>New to Batchbook? Quick guide</summary>${stepsHtml}</details>` + rest();
+    if (returning()) return show + `${dash()}<details class="more sec"><summary>New to CrumbLog? Quick guide</summary>${stepsHtml}</details>` + rest();
     if (show) return show + `<section class="sec"><header><h2>New here? Start with these</h2><p>Every Cookie in Tower of Adventures: skills, promotions, signature artifacts, gear by element and the party that suits each mode.</p></header>${stepsHtml}</section>` + rest();
     return `
     <section class="hero">
@@ -404,7 +404,7 @@
       <div class="card stack"><h3>Promote these next</h3>${promote.map(({ c, p }) => ck(c, `${'★'.repeat(p.stars)}: ${esc(p.name)}`, 'sm')).join('') || '<p class="small mute">Everything you own is fully promoted.</p>'}</div>
       <div class="card stack"><h3>Worth getting</h3><p class="small mute">Your thinnest elements: ${gaps.slice(0, 3).map(g => `${esc(EL[g.e])} (${g.n})`).join(', ')}.</p>${want.map(c => ck(c, `${esc(EL[c.element])} ${esc(ROLE[c.role]?.label)}`, 'sm')).join('')}</div></div>`;
   }
-  route(/^toa-collection$/, () => head('My Cookies', `Tick the Cookies you have, with their level, stars and skill level. They're saved to your Batchbook account (${esc(BB.accounts.name())}).`) + `
+  route(/^toa-collection$/, () => head('My Cookies', `Tick the Cookies you have, with their level, stars and skill level. They're saved to your CrumbLog account (${esc(BB.accounts.name())}).`) + `
     <div id="csum"></div>
     <section class="sec stack" style="margin-top:28px"><h2>All Cookies</h2>
     <div class="toolbar">

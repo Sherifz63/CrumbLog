@@ -1,4 +1,4 @@
-# Batchbook: a Cookie Run companion
+# CrumbLog: a Cookie Run companion
 
 Builds, teams, costumes and account tracking for the Cookie Run games:
 **CookieRun: OvenSmash** and **CookieRun: Tower of Adventures**.
@@ -23,7 +23,7 @@ Deploy by uploading the folder to any static host (GitHub Pages, Netlify, Cloudf
 | Home | Start-here steps, the newest Cookie, the latest balance changes |
 | Cookies | All 37 Cookies grouped by in-game rarity; each Cookie page shows how to build it, skills, best modes, teammates, your level tracker, outfits |
 | Outfits | All 110 outfits: illustration on the card, in-game model on hover or press-and-hold, rarity, series, ownership |
-| Teams | Pick a mode, add Cookies or let Batchbook build the strongest team; mode rules and ready-made teams |
+| Teams | Pick a mode, add Cookies or let CrumbLog build the strongest team; mode rules and ready-made teams |
 | My Cookies | Tick the Cookies you have, set levels and Oven Crowns, get "level these next" and "worth getting" advice; import/export |
 
 Linked from those pages (and searchable): All builds, Compare Cookies, Power Biscuits explained, Game modes guide, Patch history.
@@ -35,7 +35,7 @@ Linked from those pages (and searchable): All builds, Compare Cookies, Power Bis
 | Home | Start-here steps, the newest Cookie, Cookies by element |
 | Cookies | All 64 Cookies grouped by rarity, filtered by element and role; each page shows the build (signature artifact, element equipment set, skill and promotion priorities), skills, promotions, teammates, your tracker, costumes, gifts |
 | Costumes | Every costume with its official illustration, rarity and story; tick the ones you have |
-| Teams | Pick Story, Tower Rift, Raid or Glass Labyrinth and its element; Batchbook scores roles, element match and strength, and can find the best party from your Cookies |
+| Teams | Pick Story, Tower Rift, Raid or Glass Labyrinth and its element; CrumbLog scores roles, element match and strength, and can find the best party from your Cookies |
 | My Cookies | Level, stars and skill level per Cookie, plus "promote these next" and "worth getting" advice |
 
 Linked: Gear guide (equipment sets by element, signature artifacts), Game modes guide.
@@ -122,7 +122,7 @@ Layout breakpoints: phones up to 640px get a bottom tab bar, fold cover screens 
 
 `python3 tools/package.py` writes two things to `dist/`:
 
-- `batchbook.html` is one self-contained file (about 18 MB) with every style, script and image inside. Double-click it to open it in any browser, or send it to someone. The Commissioner font is inside the file too, so it looks the same offline.
-- `batchbook-site.zip` is the site folder. Unzip it and open `index.html`, or upload the folder to any static host (GitHub Pages, Netlify, Cloudflare Pages). There's no build step and no server code.
+- `crumblog.html` is one self-contained file (about 18 MB) with every style, script and image inside. Double-click it to open it in any browser, or send it to someone. The Commissioner font is inside the file too, so it looks the same offline.
+- `crumblog-site.zip` is the site folder. Unzip it and open `index.html`, or upload the folder to any static host (GitHub Pages, Netlify, Cloudflare Pages). There's no build step and no server code.
 
 Each browser saves your collection on its own device.

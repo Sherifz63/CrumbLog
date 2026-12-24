@@ -30,7 +30,7 @@
   addEventListener('resize', () => { clearTimeout(repaint?.t); if (repaint) repaint.t = setTimeout(() => repaint?.(), 120); });
   const replay = el => { el.classList.remove('anim'); void el.offsetWidth; el.classList.add('anim'); };
 
-  /* ---------- account state (BB.store keeps it per Batchbook account) ---------- */
+  /* ---------- account state (BB.store keeps it per CrumbLog account) ---------- */
   const KEY = 'ovensmash:collection';
   const acct = () => store.get(KEY, {});
   const mine = id => acct()[id] || {};
@@ -60,7 +60,7 @@
   const modeName = id => MODES.find(m => m.id === id)?.name || id;
   const bars = (t, keys = E.TRAITS) => `<div class="bars">${keys.map(k => `<div class="bar"><span>${E.TRAIT_LABEL[k]}</span><i><b style="width:${(t[k] / 5) * 100}%"></b></i><span class="num">${t[k].toFixed(1)}</span></div>`).join('')}</div>`;
   const fitBar = (label, s, href, mode) => `<div class="bar"><span>${href ? `<a href="${href}"${mode ? ` data-mode="${mode}"` : ''}>${esc(label)}</a>` : esc(label)}</span><i><b style="width:${Math.min(100, s)}%"></b></i><span class="num">${s}</span></div>`;
-  const srcTag = s => s === 'bb' ? '<span class="tag" title="No published guide yet: picked by Batchbook from the skill numbers">Batchbook pick</span>' : `<a class="tag" href="${esc(M.sources.pgb.url)}" target="_blank" rel="noopener">Pocket Gamer guide</a>`;
+  const srcTag = s => s === 'bb' ? '<span class="tag" title="No published guide yet: picked by CrumbLog from the skill numbers">CrumbLog pick</span>' : `<a class="tag" href="${esc(M.sources.pgb.url)}" target="_blank" rel="noopener">Pocket Gamer guide</a>`;
   const passiveChip = id => { const p = E.passive(id); return p ? `<span class="pill" title="${esc(p.effect)}">${esc(p.name)}</span>` : ''; };
   const avgFit = id => Math.round(MODES.filter(m => !m.size4).reduce((a, m) => a + E.modeFit(id, m.id), 0) / MODES.filter(m => !m.size4).length);
   const head = (title, sub, crumbs) => `<header class="pagehead">${crumbs ? `<nav class="crumbs">${crumbs}</nav>` : ''}<h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</header>`;
@@ -98,7 +98,7 @@
     const mineList = owned();
     const steps = [
       ['#os-cookies', 'Find your Cookie', `Browse all ${COOKIES.length} Cookies by rarity. Open one to see how to build it, its skills and the modes it's good at.`, 'Browse Cookies'],
-      ['#os-team', 'Build a team', 'Pick a game mode and add Cookies, or let Batchbook put together the strongest team for you.', 'Build a team'],
+      ['#os-team', 'Build a team', 'Pick a game mode and add Cookies, or let CrumbLog put together the strongest team for you.', 'Build a team'],
       ['#os-collection', 'Track your Cookies', 'Tick the Cookies you own and their levels to get advice on what to level up next.', 'Add my Cookies'],
     ];
     const ret = returning();
@@ -110,8 +110,8 @@
       actions: `<a class="btn primary" href="#os-cookie-${latest.id}"><span>How to play</span><span>${esc(latest.short)}</span></a><a class="btn" href="#os-cookies">All Cookies</a>`,
       patchHref: '#os-patches', patchTag: `Patch ${M.patch.version}`,
       patchText: patched.length ? `<b>${patched.length}</b> <span>Cookies changed</span> <span class="mute">· ${patched.slice(0, 4).map(x => esc(x.short)).join(', ')}${patched.length > 4 ? '…' : ''}</span>` : '<span>Every balance change since launch</span>' });
-    if (show) return show + (ret ? `${dash()}<details class="more sec"><summary>New to Batchbook? Quick guide</summary>${stepsHtml}</details>` : `<section class="sec"><header><h2>New here? Start with these</h2><p>A simple guide to every Cookie in OvenSmash: how to build them, which game modes they're best at, and who to team them with.</p></header>${stepsHtml}</section>`) + rest();
-    return ret ? `${dash()}<details class="more sec"><summary>New to Batchbook? Quick guide</summary>${stepsHtml}</details>` + rest() : `
+    if (show) return show + (ret ? `${dash()}<details class="more sec"><summary>New to CrumbLog? Quick guide</summary>${stepsHtml}</details>` : `<section class="sec"><header><h2>New here? Start with these</h2><p>A simple guide to every Cookie in OvenSmash: how to build them, which game modes they're best at, and who to team them with.</p></header>${stepsHtml}</section>`) + rest();
+    return ret ? `${dash()}<details class="more sec"><summary>New to CrumbLog? Quick guide</summary>${stepsHtml}</details>` + rest() : `
     <section class="hero">
       <div class="in">
         <div class="row"><span class="tag">CookieRun: OvenSmash</span><span class="tag">Patch ${esc(M.patch.version)}</span></div>
@@ -131,7 +131,7 @@
     </section>
 
     ${mineList.length ? `<section class="sec">${collectionSummary(mineList)}</section>` : ''}
-    <section class="sec"><div class="card row" style="justify-content:space-between;gap:16px"><div class="stack" style="gap:4px"><h3>Also on Batchbook: Tower of Adventures</h3><p class="small mute">Every Tower of Adventures Cookie with skills, signature artifacts, gear by element and a party builder. Your account keeps both games.</p></div><a class="btn sm" href="#toa">Open Tower of Adventures</a></div></section>`; }
+    <section class="sec"><div class="card row" style="justify-content:space-between;gap:16px"><div class="stack" style="gap:4px"><h3>Also on CrumbLog: Tower of Adventures</h3><p class="small mute">Every Tower of Adventures Cookie with skills, signature artifacts, gear by element and a party builder. Your account keeps both games.</p></div><a class="btn sm" href="#toa">Open Tower of Adventures</a></div></section>`; }
   }, { title: 'OvenSmash' });
 
   function collectionSummary(list, here) {
@@ -302,7 +302,7 @@
   }
 
   /* =========================================================== builds (linked from Cookies) */
-  route(/^os-builds$/, () => head('All builds', 'Every Cookie\'s recommended loadout on one page: which Special and Ultimate to use, plus two passive Power Biscuits. Guides come from Pocket Gamer; newer Cookies without a guide get a Batchbook pick based on the skill numbers.', crumbs('<a href="#os-cookies">Cookies</a>', 'All builds')) + `
+  route(/^os-builds$/, () => head('All builds', 'Every Cookie\'s recommended loadout on one page: which Special and Ultimate to use, plus two passive Power Biscuits. Guides come from Pocket Gamer; newer Cookies without a guide get a CrumbLog pick based on the skill numbers.', crumbs('<a href="#os-cookies">Cookies</a>', 'All builds')) + `
     <div class="toolbar"><input id="bq" class="input" type="search" placeholder="Filter by Cookie, skill or passive" aria-label="Filter builds"><button class="btn sm" id="bcopy">${icon('copy')} Copy all as text</button></div>
     <div class="tbl scroll"><table class="stk"><thead><tr><th>Cookie</th><th>Special</th><th>Ultimate</th><th>Passives</th><th>Source</th></tr></thead><tbody id="btb"></tbody></table></div>
     <p class="note" style="margin-top:14px">${esc(M.biscuitCost)} Passive slots open at Lv 8 and Lv 10. <a class="link" href="#os-systems">How Power Biscuits work</a></p>`, {
@@ -406,7 +406,7 @@
 
   /* =========================================================== my cookies (collection + advice) */
   route(/^os-advisor$/, () => { location.replace('#os-collection'); return ''; }, { title: 'My Cookies' });
-  route(/^os-collection$/, () => head('My Cookies', 'Tick the Cookies you have and set their levels. Batchbook then suggests what to level up next and which Cookies would help you most. Everything stays on this device.') + `
+  route(/^os-collection$/, () => head('My Cookies', 'Tick the Cookies you have and set their levels. CrumbLog then suggests what to level up next and which Cookies would help you most. Everything stays on this device.') + `
     <div id="csum"></div>
     <section class="sec stack" style="margin-top:28px"><h2>All Cookies</h2>
     <div class="toolbar">
@@ -418,7 +418,7 @@
     </div>
     <div class="tbl scroll"><table class="stk"><thead><tr><th>Have it</th><th>Cookie</th><th>Level</th><th>Oven Crowns</th><th>HP / ATK</th><th>Next level</th></tr></thead><tbody id="ctb"></tbody></table></div></section>
     <dialog id="cdlg">
-      <form method="dialog" class="stack" id="cform"><h3 id="cdt">Import</h3><p class="small mute" id="cdd">Paste a Batchbook export (JSON), or choose the file.</p>
+      <form method="dialog" class="stack" id="cform"><h3 id="cdt">Import</h3><p class="small mute" id="cdd">Paste a CrumbLog export (JSON), or choose the file.</p>
       <textarea id="cta" class="input" style="height:180px;padding:10px;font:13px ui-monospace,monospace"></textarea>
       <input type="file" id="cfile" accept=".json,application/json">
       <div class="row" style="justify-content:flex-end"><button class="btn" value="cancel">Close</button><button class="btn primary" id="cgo" value="ok">Import</button></div></form></dialog>`, {
@@ -450,11 +450,11 @@
       BB.$('#call').addEventListener('click', () => { COOKIES.forEach(c => { if (!mine(c.id).owned) setMine(c.id, { owned: true }); }); draw(); BB.toast('All Cookies ticked'); });
       const dlg = BB.$('#cdlg');
       BB.$('#cexp').addEventListener('click', () => {
-        const json = JSON.stringify({ app: 'batchbook', game: 'ovensmash', v: 2, exported: BB.today(), collection: acct(), outfits: Object.keys(outfitsOwned()) }, null, 1);
-        BB.$('#cdt').textContent = 'Export'; BB.$('#cdd').textContent = 'Copy this text and keep it somewhere safe, or paste it into Batchbook on another device.';
+        const json = JSON.stringify({ app: 'crumblog', game: 'ovensmash', v: 2, exported: BB.today(), collection: acct(), outfits: Object.keys(outfitsOwned()) }, null, 1);
+        BB.$('#cdt').textContent = 'Export'; BB.$('#cdd').textContent = 'Copy this text and keep it somewhere safe, or paste it into CrumbLog on another device.';
         BB.$('#cta').value = json; BB.$('#cfile').hidden = true; BB.$('#cgo').textContent = 'Copy'; dlg.dataset.mode = 'exp'; dlg.showModal();
       });
-      BB.$('#cimp').addEventListener('click', () => { BB.$('#cdt').textContent = 'Import'; BB.$('#cdd').textContent = 'Paste a Batchbook export (JSON), or choose the file.'; BB.$('#cta').value = ''; BB.$('#cfile').hidden = false; BB.$('#cgo').textContent = 'Import'; dlg.dataset.mode = 'imp'; dlg.showModal(); });
+      BB.$('#cimp').addEventListener('click', () => { BB.$('#cdt').textContent = 'Import'; BB.$('#cdd').textContent = 'Paste a CrumbLog export (JSON), or choose the file.'; BB.$('#cta').value = ''; BB.$('#cfile').hidden = false; BB.$('#cgo').textContent = 'Import'; dlg.dataset.mode = 'imp'; dlg.showModal(); });
       BB.$('#cfile').addEventListener('change', async e => { const f = e.target.files[0]; if (f) BB.$('#cta').value = await f.text(); });
       BB.$('#cform').addEventListener('submit', e => {
         if (e.submitter?.value !== 'ok') return;
@@ -465,7 +465,7 @@
           store.set(KEY, clean);
           if (Array.isArray(j.outfits)) store.set(OKEY, Object.fromEntries(j.outfits.filter(id => outfitById[id]).map(id => [id, true])));
           draw(); BB.toast(`Imported ${Object.keys(clean).length} Cookies`);
-        } catch { e.preventDefault(); BB.toast('That does not look like a Batchbook export'); }
+        } catch { e.preventDefault(); BB.toast('That does not look like a CrumbLog export'); }
       });
       draw();
     },

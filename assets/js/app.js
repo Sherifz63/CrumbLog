@@ -5,15 +5,15 @@
   /* ---------- hub-level pages (the OvenSmash home answers #, #home and #os) ---------- */
   route(/^about$/, () => {
     const os = BB.os, M = os?.M;
-    return `<header class="pagehead"><h1>About Batchbook</h1><p>An unofficial, fan-made companion for the Cookie Run games. It is not affiliated with or endorsed by Devsisters.</p></header>
+    return `<header class="pagehead"><h1>About CrumbLog</h1><p>An unofficial, fan-made companion for the Cookie Run games. It is not affiliated with or endorsed by Devsisters.</p></header>
     <div class="prose">
       <h2>Why it exists</h2>
-      <p>Game data is scattered across wikis, patch notes, videos and tier lists that disagree with each other. Batchbook gathers it in one place, keeps track of where each fact came from, and does the tedious maths for you. AI is used the way it should be: to read, organise, cross-check and calculate. Nothing on this site is generated art. Every image is official artwork credited to the Cookie Run Wiki: Cookie illustrations, in-game models and costume illustrations for both games. Cookies and costumes are always shown with their art, never icons. Each figure is trimmed and staged to its own shape, so tall Cookies, wide poses and chibi models each get a frame that suits them.</p>
+      <p>Game data is scattered across wikis, patch notes, videos and tier lists that disagree with each other. CrumbLog gathers it in one place, keeps track of where each fact came from, and does the tedious maths for you. AI is used the way it should be: to read, organise, cross-check and calculate. Nothing on this site is generated art. Every image is official artwork credited to the Cookie Run Wiki: Cookie illustrations, in-game models and costume illustrations for both games. Cookies and costumes are always shown with their art, never icons. Each figure is trimmed and staged to its own shape, so tall Cookies, wide poses and chibi models each get a frame that suits them.</p>
       <h2>Where the data comes from</h2>
       <ul>${M ? Object.values(M.sources).map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>: ${esc(s.what)}</li>`).join('') : ''}</ul>
       <p>The OvenSmash database (${os ? os.D.cookies.length : 0} Cookies, generated ${os ? BB.date(os.D.generated) : ''}) and the Tower of Adventures database (${BB.toa ? BB.toa.D.cookies.length : 0} Cookies, ${BB.toa ? BB.toa.D.cookies.reduce((n, c) => n + c.costumes.length, 0) : 0} costumes, generated ${BB.toa ? BB.date(BB.toa.D.generated) : ''}) are rebuilt by scripts that reads the wiki's public API, so after each patch the stats, skills and changelogs update in one step.</p>
       <h2>Where the images come from</h2>
-      <p>Illustrations and 3D models currently come from the Cookie Run Wiki. Batchbook is set up to prefer official Devsisters illustration assets and CookieRun Comic Studio 3D models as soon as they are added; every Cookie and outfit page names the source of its images.</p>
+      <p>Illustrations and 3D models currently come from the Cookie Run Wiki. CrumbLog is set up to prefer official Devsisters illustration assets and CookieRun Comic Studio 3D models as soon as they are added; every Cookie and outfit page names the source of its images.</p>
       <p>Font: Commissioner by The Commissioner Project Authors, under the SIL Open Font License.</p>
       <h2>How the analysis works</h2>
       <ul>
@@ -25,7 +25,7 @@
       </ul>
       <p class="note">These are models, not gospel. They are good at spotting gaps and fits, but they can't see mechanics such as projectile speed or hitbox size. Build guides from human testers are always credited.</p>
       <h2>Your data</h2>
-      <p>Your collections are saved in this browser, inside Batchbook accounts. You can keep several accounts on one device (one per game account, or one per person), and move any of them to another device with its backup code on the <a class="link" href="#account">Accounts</a> page. Nothing is sent to a server.</p>
+      <p>Your collections are saved in this browser, inside CrumbLog accounts. You can keep several accounts on one device (one per game account, or one per person), and move any of them to another device with its backup code on the <a class="link" href="#account">Accounts</a> page. Nothing is sent to a server.</p>
       <h2>Credits</h2>
       <p>CookieRun, OvenSmash, Tower of Adventures and all character art © Devsisters Corp. Text and images via the <a href="https://cookierun.wiki" target="_blank" rel="noopener">Cookie Run Wiki</a> (CC BY-SA) and its editors. Tier and build guides credited where shown.</p>
     </div>`;
@@ -47,7 +47,7 @@
       <p class="mute">Your accounts are saved in this browser. To use one somewhere else, copy its backup code here and paste it on the other device. The code holds both games.</p>
       <div class="grid g2">
         <div class="card stack"><h3>Back up “${esc(A.name())}”</h3><textarea class="input code" id="aexp" readonly rows="5"></textarea><div class="row"><button class="btn sm primary" id="acopy">${icon('copy')} Copy code</button><button class="btn sm" id="afile">Save as file</button></div></div>
-        <div class="card stack"><h3>Restore from a code</h3><textarea class="input code" id="aimp" rows="5" placeholder="Paste a Batchbook backup code"></textarea><div class="row"><button class="btn sm primary" id="ago">Add as a new account</button><button class="btn sm" id="ainto">Replace “${esc(A.name())}”</button></div></div>
+        <div class="card stack"><h3>Restore from a code</h3><textarea class="input code" id="aimp" rows="5" placeholder="Paste a CrumbLog backup code"></textarea><div class="row"><button class="btn sm primary" id="ago">Add as a new account</button><button class="btn sm" id="ainto">Replace “${esc(A.name())}”</button></div></div>
       </div></section>`;
   }, {
     title: 'Accounts', after() {
@@ -61,7 +61,7 @@
       });
       BB.$('#aadd').addEventListener('click', () => { const n = prompt('Name the new account', `Account ${A.list().length + 1}`); if (n === null) return; A.add(n); BB.toast('New account ready. Its collections start empty.'); render(); });
       BB.$('#acopy').addEventListener('click', () => BB.copy(BB.$('#aexp').value, 'Backup code copied'));
-      BB.$('#afile').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([BB.$('#aexp').value], { type: 'text/plain' })); a.download = `batchbook-${A.name().replace(/\W+/g, '-').toLowerCase()}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
+      BB.$('#afile').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([BB.$('#aexp').value], { type: 'text/plain' })); a.download = `crumblog-${A.name().replace(/\W+/g, '-').toLowerCase()}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
       const imp = asNew => { try { A.importCode(BB.$('#aimp').value, asNew); BB.toast(asNew ? 'Account restored' : 'Account replaced'); render(); } catch (err) { BB.toast(err.message); } };
       BB.$('#ago').addEventListener('click', () => imp(true));
       BB.$('#ainto').addEventListener('click', () => { if (confirm(`Replace what is saved in “${A.name()}” with the code?`)) imp(false); });
@@ -74,7 +74,7 @@
   app.innerHTML = `
     <header class="hdr">
       <div class="top">
-        <a class="brand" href="#home" aria-label="Batchbook home"><i></i><b>batchbook</b></a>
+        <a class="brand" href="#home" aria-label="CrumbLog home"><i></i><b>CrumbLog</b></a>
         <div class="pop gamesel">
           <button class="gpill" id="gbtn" aria-haspopup="true" aria-expanded="false"><span id="gname"></span>${icon('chev')}</button>
           <div class="menu" id="gmenu" role="menu" hidden></div>
@@ -96,7 +96,7 @@
       </div>
     </header>
     <main id="main" tabindex="-1"></main>
-    <footer class="site"><span>Batchbook is an unofficial fan project, not affiliated with Devsisters. CookieRun and all character art © Devsisters Corp., via the Cookie Run Wiki (CC BY-SA).</span><a class="link" href="#about">About & sources</a></footer>
+    <footer class="site"><span>CrumbLog is an unofficial fan project, not affiliated with Devsisters. CookieRun and all character art © Devsisters Corp., via the Cookie Run Wiki (CC BY-SA).</span><a class="link" href="#about">About & sources</a></footer>
     <nav class="bbar" id="bbar" aria-label="Pages"></nav>`;
 
   /* small popovers: one open at a time, closed by a tap outside, Escape or choosing */
@@ -149,7 +149,7 @@
     if (html == null) { r = null; html = `<div class="empty stack" style="justify-items:center"><h2>Page not found</h2><a class="btn" href="#home">Go home</a></div>`; }
     main.classList.remove('enter'); main.innerHTML = html; void main.offsetWidth; main.classList.add('enter');
     const t = r && (typeof r.title === 'function' ? r.title(m) : r.title);
-    document.title = t ? `${BB.t(t)} · Batchbook` : 'Batchbook: Cookie Run companion';
+    document.title = t ? `${BB.t(t)} · CrumbLog` : 'CrumbLog: Cookie Run companion';
     if (r?.after) r.after(m);
     window.scrollTo(0, 0);
   }
@@ -190,7 +190,7 @@
   /* ---------- search palette ---------- */
   function palette() {
     if (BB.$('.pal')) return;
-    const pages = BB.games.flatMap(g => g.nav.concat(g.more || []).filter(n => n.h).map(n => ({ label: n.label, sub: g.name, href: '#' + n.h }))).concat([{ label: 'About & sources', sub: 'Batchbook', href: '#about' }, { label: 'Accounts and backup', sub: 'Batchbook', href: '#account' }]);
+    const pages = BB.games.flatMap(g => g.nav.concat(g.more || []).filter(n => n.h).map(n => ({ label: n.label, sub: g.name, href: '#' + n.h }))).concat([{ label: 'About & sources', sub: 'CrumbLog', href: '#about' }, { label: 'Accounts and backup', sub: 'CrumbLog', href: '#account' }]);
     const all = (BB.searchIndex || []).concat(pages);
     const box = document.createElement('div'); box.className = 'pal';
     box.innerHTML = `<div class="box" role="dialog" aria-label="Search"><input placeholder="Search Cookies, skills and pages" aria-label="Search"><ul role="listbox"></ul></div>`;

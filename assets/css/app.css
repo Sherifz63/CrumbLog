@@ -1,4 +1,4 @@
-/* Batchbook: monochrome. Light = black on white, dark = white on black.
+/* CrumbLog: monochrome. Light = black on white, dark = white on black.
    Colours are plain variables (no light-dark()) so every browser can switch themes. */
 /* Font: Commissioner, loaded by assets/fonts/commissioner.css (SIL Open Font License 1.1). */
 :root{

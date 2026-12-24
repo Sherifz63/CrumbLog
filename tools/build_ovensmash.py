@@ -22,7 +22,7 @@ os.makedirs(CACHE, exist_ok=True)
 
 def q(**p):
     p.setdefault('format', 'json'); p.setdefault('formatversion', '2')
-    req = urllib.request.Request(API + '?' + urllib.parse.urlencode(p), headers={'User-Agent': 'Batchbook-fan-site-builder'})
+    req = urllib.request.Request(API + '?' + urllib.parse.urlencode(p), headers={'User-Agent': 'CrumbLog-fan-site-builder'})
     for i in range(4):
         try:
             return json.load(urllib.request.urlopen(req, timeout=60))
@@ -262,7 +262,7 @@ def localize(url, size):
         raw_path = os.path.join(CACHE, 'img', hashlib.md5(url.encode()).hexdigest())
         os.makedirs(os.path.dirname(raw_path), exist_ok=True)
         if not os.path.exists(raw_path):
-            req = urllib.request.Request(url, headers={'User-Agent': 'Batchbook-fan-site-builder'})
+            req = urllib.request.Request(url, headers={'User-Agent': 'CrumbLog-fan-site-builder'})
             for i in range(3):
                 try:
                     open(raw_path, 'wb').write(urllib.request.urlopen(req, timeout=60).read()); break
