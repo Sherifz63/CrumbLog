@@ -67,6 +67,8 @@
     download: 'M12 3v12M7 10l5 5 5-5M5 21h14',
     upload: 'M12 21V9M7 14l5-5 5 5M5 3h14',
     copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+    chev: 'M6 9l6 6 6-6',
+    contrast: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18',
     star: 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z',
     shirt: 'M8 3 4 5.5 2 10l3.5 1.5L6 21h12l.5-9.5L22 10l-2-4.5L16 3c-.5 1.7-2 3-4 3S8.5 4.7 8 3',
     check: 'M20 6 9 17l-5-5',
@@ -157,8 +159,43 @@
       if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
       return next;
     },
+    /* t: 'light', 'dark' or null to follow the device */
+    set(t) {
+      BB.store.set('theme', t);
+      const go = () => this.apply();
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(go); else go();
+    },
   };
   BB.theme.apply();
+
+  /* ---------- the returning visitor's home: quick actions, progress, recent and favourite Cookies ----------
+     o = { game, eyebrow, actions: [[href, label, icon, primary?]], tiles: [[href, big, label]], recent: [cardHtml], favs: [cardHtml] } */
+  BB.dash = o => {
+    const n = BB.accounts.name(), named = n && n !== 'My account';
+    const row = (title, cards, extra = '') => `<section class="drow"><header><h2>${BB.esc(title)}</h2>${extra}</header><div class="hrow">${cards.join('')}</div></section>`;
+    return `<section class="welcome">
+      <div class="whead">
+        <div class="stack" style="gap:6px"><span class="eyebrow">${o.eyebrow}</span><h1>${named ? `Welcome back, ${BB.esc(n)}` : 'Welcome back'}</h1></div>
+        <div class="row">${o.actions.map(([h, l, ic, pri]) => `<a class="btn ${pri ? 'primary' : ''}" href="${h}">${ic ? BB.icon(ic) : ''}<span>${BB.esc(l)}</span></a>`).join('')}</div>
+      </div>
+      <div class="qtiles">${o.tiles.map(([h, big, l]) => `<a class="qtile" href="${h}"><b>${big}</b><span>${BB.esc(l)}</span></a>`).join('')}</div>
+      ${o.recent.length ? row('Recently viewed', o.recent, `<button class="link small" data-clear-recent="${o.game}">Clear</button>`) : ''}
+      ${o.favs.length ? row('Favourites', o.favs) : `<p class="hint">${BB.icon('star')} <span>Tap the star on a Cookie page to pin it here.</span></p>`}
+    </section>`;
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-clear-recent]'); if (b) { BB.recent(b.dataset.clearRecent).clear(); b.closest('.drow')?.remove(); } });
+
+  /* ---------- favourites and recently viewed, per game and per account ---------- */
+  BB.favs = game => ({
+    list: () => BB.store.get(game + ':favs', []),
+    has(id) { return this.list().includes(id); },
+    toggle(id) { const l = this.list(), on = !l.includes(id); BB.store.set(game + ':favs', on ? [id, ...l] : l.filter(x => x !== id)); return on; },
+  });
+  BB.recent = game => ({
+    list: () => BB.store.get(game + ':recent', []),
+    push(id) { BB.store.set(game + ':recent', [id, ...this.list().filter(x => x !== id)].slice(0, 12)); },
+    clear() { BB.store.set(game + ':recent', []); },
+  });
 
   /* ---------- games & routes ---------- */
   BB.games = [];

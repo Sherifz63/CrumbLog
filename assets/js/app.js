@@ -68,20 +68,30 @@
     },
   });
 
-  /* ---------- shell: top bar + page tabs; bottom bar on phones ---------- */
+  /* ---------- shell: one quiet top bar (logo, game, pages, search, you); bottom bar below 1024px ---------- */
   const app = document.getElementById('app');
+  const themeSeg = () => { const c = BB.theme.chosen(); return [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon'], ['', 'Auto', 'contrast']].map(([v, l, ic]) => `<button data-theme="${v}" aria-pressed="${(c || '') === v}">${icon(ic)}<span>${l}</span></button>`).join(''); };
   app.innerHTML = `
     <header class="hdr">
       <div class="top">
-        <a class="brand" href="#os" aria-label="Batchbook home"><i></i><b>batchbook</b></a>
-        <nav class="games" id="games" aria-label="Games"></nav>
+        <a class="brand" href="#home" aria-label="Batchbook home"><i></i><b>batchbook</b></a>
+        <div class="pop gamesel">
+          <button class="gpill" id="gbtn" aria-haspopup="true" aria-expanded="false"><span id="gname"></span>${icon('chev')}</button>
+          <div class="menu" id="gmenu" role="menu" hidden></div>
+        </div>
         <nav class="tabs" id="nav" aria-label="Pages"></nav>
         <div class="right">
           <button class="sbtn" data-search aria-label="Search">${icon('search')}<span>Search</span><kbd>/</kbd></button>
-          <div class="langwrap"><button class="iconbtn" id="lang" aria-haspopup="true" aria-expanded="false" title="Language" aria-label="Language">${icon('globe')}</button>
-            <div class="langmenu" id="langmenu" role="menu" hidden data-noi18n>${BB.lang.list.map(([c, n]) => `<button role="menuitemradio" lang="${c}" aria-checked="${c === BB.lang.current}" data-lang="${c}">${esc(n)}</button>`).join('')}</div></div>
-          <a class="iconbtn acctbtn" id="acct" href="#account"></a>
-          <button class="iconbtn" id="theme"></button>
+          <div class="pop mesel">
+            <button class="iconbtn acctbtn" id="me" aria-haspopup="true" aria-expanded="false"></button>
+            <div class="menu mepanel" id="mepanel" hidden>
+              <a class="merow" href="#account" id="meacct"></a>
+              <div class="mesec"><span class="melbl">Theme</span><div class="seg full" id="metheme">${themeSeg()}</div></div>
+              <label class="mesec"><span class="melbl">Language</span>
+                <select class="input" id="melang" data-noi18n>${BB.lang.list.map(([c, n]) => `<option value="${c}" lang="${c}" ${c === BB.lang.current ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+              <a class="mefoot link small" href="#about">About & sources</a>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -89,19 +99,24 @@
     <footer class="site"><span>Batchbook is an unofficial fan project, not affiliated with Devsisters. CookieRun and all character art © Devsisters Corp., via the Cookie Run Wiki (CC BY-SA).</span><a class="link" href="#about">About & sources</a></footer>
     <nav class="bbar" id="bbar" aria-label="Pages"></nav>`;
 
-  const langBtn = BB.$('#lang'), langMenu = BB.$('#langmenu');
-  const langOpen = on => { langMenu.hidden = !on; langBtn.setAttribute('aria-expanded', on); if (on) langMenu.querySelector('[aria-checked=true]')?.focus(); };
-  langBtn.addEventListener('click', e => { e.stopPropagation(); langOpen(langMenu.hidden); });
-  langMenu.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== BB.lang.current) BB.lang.set(b.dataset.lang); else langOpen(false); });
-  document.addEventListener('click', e => { if (!langMenu.hidden && !e.target.closest('.langwrap')) langOpen(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !langMenu.hidden) { langOpen(false); langBtn.focus(); } });
-
-  const themeBtn = BB.$('#theme');
-  const themeLabel = () => { const t = BB.theme.get(), next = t === 'dark' ? 'light' : 'dark'; themeBtn.innerHTML = icon(t === 'dark' ? 'sun' : 'moon'); themeBtn.title = themeBtn.ariaLabel = `Switch to ${next} mode`; };
-  themeBtn.addEventListener('click', () => { const t = BB.theme.toggle(); themeLabel(); BB.toast(t === 'dark' ? 'Dark mode' : 'Light mode'); });
-  themeLabel();
+  /* small popovers: one open at a time, closed by a tap outside, Escape or choosing */
+  const pops = [['#gbtn', '#gmenu'], ['#me', '#mepanel']].map(([b, m]) => ({ b: BB.$(b), m: BB.$(m) }));
+  const setPop = (p, on) => { p.m.hidden = !on; p.b.setAttribute('aria-expanded', on); };
+  pops.forEach(p => p.b.addEventListener('click', e => { e.stopPropagation(); const on = p.m.hidden; pops.forEach(q => setPop(q, false)); setPop(p, on); }));
+  const closePops = () => pops.forEach(p => setPop(p, false));
+  document.addEventListener('click', e => { if (!e.target.closest('.pop')) closePops(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') closePops(); });
+  addEventListener('hashchange', closePops);
+  BB.$('#gmenu').addEventListener('click', e => { if (e.target.closest('a')) closePops(); });
+  BB.$('#mepanel').addEventListener('click', e => { if (e.target.closest('a')) closePops(); });
+  BB.$('#metheme').addEventListener('click', e => {
+    const b = e.target.closest('[data-theme]'); if (!b) return;
+    BB.theme.set(b.dataset.theme || null);
+    BB.$$('#metheme button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  BB.$('#melang').addEventListener('change', e => BB.lang.set(e.target.value));
   // Follow the device only until the user picks a mode themselves.
-  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!BB.theme.chosen()) { BB.theme.apply(); themeLabel(); } });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!BB.theme.chosen()) BB.theme.apply(); });
 
   function currentGame(h) { return BB.games.find(g => h === g.prefix || h.startsWith(g.prefix + '-')) || null; }
   function navFor(h) {
@@ -109,8 +124,12 @@
     const cur = currentGame(h), g = cur || BB.games.find(x => x.id === BB.store.get('lastGame', 'ovensmash')) || BB.games[0];
     if (cur) BB.store.set('lastGame', cur.id);
     const live = BB.games.filter(x => x.status === 'live');
-    BB.$('#games').innerHTML = live.length > 1 ? live.map(x => `<a href="#${x.prefix}" ${x === g ? 'aria-current="true"' : ''} title="${esc(x.full)}">${esc(x.short || x.name)}</a>`).join('') : '';
-    const an = BB.accounts.name(); const ab = BB.$('#acct'); ab.innerHTML = `<span class="av">${esc((an.trim()[0] || '?').toUpperCase())}</span>`; ab.title = ab.ariaLabel = `Account: ${an}`; ab.toggleAttribute('aria-current', h === 'account');
+    BB.$('#gname').textContent = g.short || g.name;
+    BB.$('#gbtn').title = BB.$('#gbtn').ariaLabel = g.full;
+    BB.$('#gmenu').innerHTML = live.map(x => `<a role="menuitemradio" href="#${x.prefix}" aria-checked="${x === g}"><b>${esc(x.full)}</b><span>${esc(x.blurb || '')}</span></a>`).join('');
+    const an = BB.accounts.name(), ini = esc((an.trim()[0] || '?').toUpperCase());
+    const me = BB.$('#me'); me.innerHTML = `<span class="av">${ini}</span>`; me.title = me.ariaLabel = `Account: ${an}`; me.toggleAttribute('data-current', h === 'account');
+    BB.$('#meacct').innerHTML = `<span class="av">${ini}</span><span class="stack" style="gap:0"><b>${esc(an)}</b><span class="small mute">Accounts and backup</span></span>${icon('arrow')}`;
     const items = g.nav.filter(n => n.h);
     const more = (g.more || []).find(n => n.h === h || h.startsWith(n.h + '-'));
     const key = !cur ? null : items.some(n => n.h === h) ? h : more ? more.parent

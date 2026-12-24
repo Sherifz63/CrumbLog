@@ -53,6 +53,24 @@
     ${isNew(c) ? '<span class="flag tag new">New</span>' : ''}${m?.owned ? `<span class="own">${'★'.repeat(m.stars || 1)}</span>` : ''}
     <div class="meta"><b>${esc(c.name)}</b><span>${elIcon(c.element)}${esc(ROLE[c.role]?.label)}</span></div></a>`; };
 
+  const FAV = BB.favs('toa'), REC = BB.recent('toa');
+  const returning = () => owned().length > 0 || FAV.list().length > 0 || REC.list().length > 0;
+  const favBtn = id => `<button class="iconbtn favbtn" id="favbtn" aria-pressed="${FAV.has(id)}" title="${FAV.has(id) ? 'Remove from favourites' : 'Add to favourites'}" aria-label="${FAV.has(id) ? 'Remove from favourites' : 'Add to favourites'}">${icon('star')}</button>`;
+  const bindFav = id => BB.$('#favbtn')?.addEventListener('click', e => { const on = FAV.toggle(id), b = e.currentTarget; b.setAttribute('aria-pressed', on); b.title = b.ariaLabel = on ? 'Remove from favourites' : 'Add to favourites'; BB.toast(on ? 'Added to favourites' : 'Removed from favourites'); });
+  function dash() {
+    const a = acct(), list = owned(), cards = ids => ids.map(id => byId[id]).filter(Boolean).slice(0, 10).map((c, i) => cookieCard(c, i, a));
+    const last = byId[REC.list()[0]], st = store.get(TKEY, {}), mode = M.modes.find(m => m.id === st.mode);
+    return BB.dash({ game: 'toa', eyebrow: `CookieRun: Tower of Adventures${D.version ? ` · Version ${esc(D.version)}` : ''}`,
+      actions: [['#toa-team', 'Build a party', 'users', true], ['#toa-cookies', 'Browse Cookies', 'grid']],
+      tiles: [
+        last ? [`#toa-cookie-${last.id}`, esc(last.short), 'Continue where you left off'] : ['#toa-cookies', COOKIES.length, 'Cookies to explore'],
+        ['#toa-collection', `${list.length}/${COOKIES.length}`, 'Cookies owned'],
+        [`#toa-cookie-${newest[0].id}`, esc(newest[0].short), 'Newest Cookie'],
+        mode ? ['#toa-team', esc(mode.name), 'Your last party'] : ['#toa-costumes', `${Object.keys(costumesOwned()).length}/${COSTUMES.length}`, 'Costumes owned'],
+      ],
+      recent: cards(REC.list()), favs: cards(FAV.list()) });
+  }
+
   /* =========================================================== home */
   route(/^toa$/, () => {
     const latest = newest[0], list = owned();
@@ -61,6 +79,8 @@
       ['#toa-team', 'Build a party', 'Pick a mode and its element, then add Cookies, or let Batchbook find the best party from the Cookies you have.', 'Build a party'],
       ['#toa-collection', 'Track your Cookies', 'Tick the Cookies you have with their level and stars. Everything is saved to your Batchbook account.', 'Add my Cookies'],
     ];
+    const stepsHtml = `<div class="steps">${steps.map(([h, t, d, go], i) => `<a class="step" href="${h}"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p><span class="go">${go} ${icon('arrow')}</span></a>`).join('')}</div>`;
+    if (returning()) return `${dash()}<details class="more sec"><summary>New to Batchbook? Quick guide</summary>${stepsHtml}</details>` + rest();
     return `
     <section class="hero">
       <div class="in">
@@ -71,8 +91,8 @@
       </div>
       <div class="stage" aria-hidden="true">${BB.os?.trio ? BB.os.trio(newest.slice(0, 3)) : ''}</div>
     </section>
-    <section class="sec"><header><h2>New here? Start with these</h2></header>
-      <div class="steps">${steps.map(([h, t, d, go], i) => `<a class="step" href="${h}"><span class="n">${i + 1}</span><h3>${t}</h3><p>${d}</p><span class="go">${go} ${icon('arrow')}</span></a>`).join('')}</div></section>
+    <section class="sec"><header><h2>New here? Start with these</h2></header>${stepsHtml}</section>` + rest();
+    function rest() { return `
     <section class="sec"><header><h2>Newest Cookie</h2></header>
       <a class="feature" href="#toa-cookie-${latest.id}">
         <div class="frame boxed"><span class="bgname ${nameSide(latest.img.cut?.art)}" aria-hidden="true">${esc(latest.short)}</span>${fig(latest.img.cut?.art, latest.name, { hw: 1, area: .78, zmax: 1.1 })}</div>
@@ -85,7 +105,7 @@
         </div></a></section>
     <section class="sec"><header><h2>Cookies by element</h2><p>Most stages and modes recommend an element. Matching Cookies hit harder.</p></header>
       <div class="tiles">${Object.keys(EL).map(e => `<a class="tile" href="#toa-cookies" data-el="${e}"><b class="row" style="gap:8px">${elIcon(e)}${COOKIES.filter(c => c.element === e).length}</b><span>${esc(EL[e])} Cookies →</span></a>`).join('')}</div></section>
-    ${list.length ? `<section class="sec">${summary(list)}</section>` : ''}`;
+    ${list.length ? `<section class="sec">${summary(list)}</section>` : ''}`; }
   }, { title: 'Tower of Adventures' });
 
   function summary(list, here) {
@@ -99,7 +119,7 @@
   /* =========================================================== cookies */
   route(/^toa-cookies$/, () => head('Cookies', `All ${COOKIES.length} Cookies, grouped by their in-game rarity. Filter by element or role, then tap a Cookie to see how to build it.`) + `
     <div class="toolbar"><input id="kq" class="input" type="search" placeholder="Search by name or skill" aria-label="Search Cookies">
-      ${owned().length ? '<div class="seg" id="kown"><button data-v="all">All</button><button data-v="owned">Mine</button><button data-v="missing">Not yet</button></div>' : ''}</div>
+      ${owned().length || FAV.list().length ? `<div class="seg" id="kown"><button data-v="all">All</button>${FAV.list().length ? `<button data-v="fav">${icon('star')} Favourites</button>` : ''}${owned().length ? '<button data-v="owned">Mine</button><button data-v="missing">Not yet</button>' : ''}</div>` : ''}</div>
     <div class="toolbar">${elChips('kel', '', true)}</div>
     <div class="toolbar"><div class="chips" id="krole"><button class="chip" data-v="">All roles</button>${Object.entries(ROLE).map(([k, r]) => `<button class="chip" data-v="${k}">${esc(r.label)}</button>`).join('')}</div><span class="small mute" id="krhint"></span></div>
     <div id="kgrid"></div>
@@ -108,12 +128,13 @@
       const f = Object.assign({ q: '', el: '', role: '', own: 'all' }, ui('kfilters', {}));
       const pre = ui('kel', null); if (pre !== null) { f.el = pre; setUi('kel', null); }
       const press = (sel, v) => BB.$$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+      if (!BB.$(`#kown [data-v="${f.own}"]`)) f.own = 'all';
       BB.$('#kq').value = f.q;
       const draw = () => {
         setUi('kfilters', f); press('#kel', f.el); press('#krole', f.role); press('#kown', f.own);
         BB.$('#krhint').textContent = f.role ? ROLE[f.role].blurb : '';
         const a = acct(), q = f.q.trim().toLowerCase();
-        const list = COOKIES.filter(c => (!q || (c.name + ' ' + c.skills.map(s => s.name).join(' ')).toLowerCase().includes(q)) && (!f.el || c.element === f.el) && (!f.role || c.role === f.role) && (f.own === 'all' || (f.own === 'owned') === !!a[c.id]?.owned));
+        const list = COOKIES.filter(c => (!q || (c.name + ' ' + c.skills.map(s => s.name).join(' ')).toLowerCase().includes(q)) && (!f.el || c.element === f.el) && (!f.role || c.role === f.role) && (f.own === 'all' || (f.own === 'fav' ? FAV.has(c.id) : (f.own === 'owned') === !!a[c.id]?.owned)));
         let i = 0;
         BB.$('#kgrid').innerHTML = RAR.map(r => { const g = list.filter(c => c.rarity === r).sort((x, y) => (y.released || '').localeCompare(x.released || '')); return g.length ? `<section class="rgroup"><h2>${rarityImg(r)} <span class="mute small">${g.length}</span></h2><div class="cgrid">${g.map(c => cookieCard(c, i++, a)).join('')}</div></section>` : ''; }).join('') || '<p class="empty">No Cookies match. Try another filter.</p>';
       };
@@ -142,7 +163,7 @@
       <div class="stack" style="gap:34px">
         <div class="stack">
           <nav class="crumbs">${crumbs('<a href="#toa-cookies">Cookies</a>', esc(c.short))}</nav>
-          <h1>${esc(c.name)}</h1>
+          <div class="titlerow"><h1>${esc(c.name)}</h1>${favBtn(id)}</div>
           <div class="row">${rarity(c.rarity)}${element(c.element)}${role(c.role)}<span class="pill">${esc(M.types[c.type] || cap(c.type))}</span>${isNew(c) ? '<span class="tag new">New</span>' : ''}</div>
           ${c.quote ? `<p class="quote">“${esc(c.quote)}”</p>` : ''}
           <div class="glance">
@@ -193,6 +214,7 @@
       </div></div>`;
   }, {
     title: ([, id]) => byId[id]?.name, after([, id]) {
+      REC.push(id); bindFav(id);
       const c = byId[id], pv = { k: 'art', o: '' };
       const paint = animate => {
         const o = pv.o && costumeById[pv.o];
